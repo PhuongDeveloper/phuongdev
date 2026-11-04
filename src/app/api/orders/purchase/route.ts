@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       payment_method: 'bank_qr',
-      qr_url: createVietQrUrl(Number(result.amount), transactionCode, paymentSettings),
+      qr_url: createVietQrUrl(String(result.transaction_id)),
       transaction_code: transactionCode,
       transaction_id: result.transaction_id,
       order_id: result.order_id,

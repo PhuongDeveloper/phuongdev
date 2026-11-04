@@ -41,14 +41,8 @@ export async function getPaymentSettings(): Promise<PaymentSettings> {
   }
 }
 
-export function createVietQrUrl(amount: number, transactionCode: string, settings: PaymentSettings) {
-  const query = new URLSearchParams({
-    amount: String(amount),
-    addInfo: transactionCode,
-    accountName: settings.accountName,
-  });
-
-  return `https://img.vietqr.io/image/${encodeURIComponent(settings.bankId)}-${encodeURIComponent(settings.accountNumber)}-compact2.png?${query.toString()}`;
+export function createVietQrUrl(transactionId: string) {
+  return `/api/payment/qr/${encodeURIComponent(transactionId)}`;
 }
 
 export function publicBankDetails(settings: PaymentSettings) {

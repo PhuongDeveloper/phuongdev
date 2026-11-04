@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
   const paymentSettings = await getPaymentSettings();
   return NextResponse.json({
     success: true,
-    qr_url: createVietQrUrl(amount, code, paymentSettings),
+    qr_url: createVietQrUrl(String(data.transaction_id)),
     transaction_code: code,
     transaction_id: data.transaction_id,
     order_id: data.order_id,

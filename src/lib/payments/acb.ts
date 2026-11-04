@@ -21,7 +21,7 @@ type AcbApiResponse = {
 // Lưu thời điểm sync cuối cùng trong memory để tránh gọi API quá nhiều lần (Rate Limit)
 let lastSyncTime = 0;
 let isSyncing = false;
-const MIN_SYNC_INTERVAL_MS = 2000;
+const MIN_SYNC_INTERVAL_MS = 10_000;
 let lastCleanupTime = 0;
 let isCleaningUp = false;
 const PAYMENT_EVENT_RETENTION_MS = 5 * 60 * 60 * 1000;
@@ -209,12 +209,25 @@ export async function syncAcbTransactions() {
         raw_payload: txn,
       });
 
-      // Nếu mã lỗi 23505 (Unique violation) nghĩa là giao dịch này đã được xử lý rồi, bỏ qua
+      // Giao dịch đã khớp hoặc bị từ chối là trạng thái cuối; các event chưa khớp
+      // được thử lại để phục hồi khi lần đối soát trước gặp lỗi tạm thời.
       if (eventError?.code === '23505') {
-        continue;
+        const { data: existingEvent, error: existingEventError } = await admin
+          .from('payment_events')
+          .select('status')
+          .eq('provider', 'acb')
+          .eq('provider_transaction_id', providerId)
+          .maybeSingle();
+        if (existingEventError || !existingEvent || ['matched', 'rejected'].includes(existingEvent.status)) continue;
+        const { error: retryError } = await admin
+          .from('payment_events')
+          .update({ transaction_code: code, transfer_amount: amount, status: 'received', reason: null, raw_payload: txn })
+          .eq('provider', 'acb')
+          .eq('provider_transaction_id', providerId);
+        if (retryError) continue;
       }
-      
-      if (eventError) {
+
+      if (eventError && eventError.code !== '23505') {
         console.error('[ACB] Could not persist event', eventError);
         continue;
       }

@@ -5,7 +5,7 @@ import { Building2, Check, CircleAlert, CircleCheck, LoaderCircle, Save, Wifi } 
 
 type PaymentSettingsForm = { bankId: string; accountNumber: string; accountName: string; apiUrl: string };
 type Props = { initialSettings: PaymentSettingsForm };
-type Notice = { kind: 'success' | 'error'; text: string } | null;
+type Notice = { kind: 'success' | 'warning' | 'error'; text: string } | null;
 
 const inputClass = 'mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-semibold text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#ed4c50] focus:ring-4 focus:ring-rose-100';
 
@@ -31,7 +31,9 @@ export default function PaymentSettingsClient({ initialSettings }: Props) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Không kiểm tra được kết nối.');
-      setNotice({ kind: 'success', text: `Kết nối thành công · API trả về ${result.transaction_count} giao dịch.` });
+      setNotice(result.transaction_count === 0
+        ? { kind: 'warning', text: 'API đã kết nối nhưng hiện trả về 0 giao dịch. Hệ thống chưa nhìn thấy khoản tiền để đối soát.' }
+        : { kind: 'success', text: `Kết nối thành công · API trả về ${result.transaction_count} giao dịch.` });
     } catch (error) {
       setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'Không kiểm tra được kết nối.' });
     } finally {
@@ -88,7 +90,7 @@ export default function PaymentSettingsClient({ initialSettings }: Props) {
             <p className="mt-1.5 text-xs font-normal leading-5 text-slate-400">Dán URL đầy đủ do dịch vụ API cấp, gồm token nếu dịch vụ đặt token trong URL. URL chỉ được dùng phía máy chủ.</p>
           </div>
           {notice && (
-            <div role="status" aria-live="polite" className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm sm:col-span-2 ${notice.kind === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}>
+            <div role="status" aria-live="polite" className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm sm:col-span-2 ${notice.kind === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : notice.kind === 'warning' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-rose-200 bg-rose-50 text-rose-800'}`}>
               {notice.kind === 'success' ? <CircleCheck className="mt-0.5 h-4 w-4 shrink-0" /> : <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />}
               <span>{notice.text}</span>
             </div>
