@@ -5,7 +5,7 @@
 import { ArrowRight, ShoppingBag, Code2 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import Button from '@/components/ui/Button';
+import { SeasonalButtonTrim, SeasonalSnow } from '@/components/campaigns/SeasonalDecorations';
 
 interface HeroSectionProps {
   siteConfig?: Record<string, string>;
@@ -16,7 +16,7 @@ export default function HeroSection({ siteConfig }: HeroSectionProps) {
   const description = siteConfig?.['site_description'] || 'Cung cấp các giải pháp phần mềm, mã nguồn mở, và dịch vụ thiết kế website chuyên nghiệp, tối ưu chi phí cho cá nhân và doanh nghiệp.';
 
   return (
-    <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-white">
+    <section className="relative z-[3] pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-white">
       {/* Background Patterns */}
       <div className="absolute inset-0 z-0 overflow-hidden flex items-center justify-center">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-rose-50 via-white to-white z-0" />
@@ -45,6 +45,7 @@ export default function HeroSection({ siteConfig }: HeroSectionProps) {
         </div>
       </div>
 
+      <SeasonalSnow edges />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-4xl mx-auto">
           {/* Tiêu đề chính */}
@@ -72,19 +73,21 @@ export default function HeroSection({ siteConfig }: HeroSectionProps) {
             className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up"
             style={{ animationDelay: '200ms' }}
           >
-            <Link href="/store" className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto group bg-rose-600 hover:bg-rose-700 text-white">
+            <Link href="/store" className="seasonal-cta seasonal-cta--primary group relative isolate w-full rounded-xl bg-gradient-to-r from-rose-600 to-red-500 text-white shadow-md transition-shadow hover:from-rose-700 hover:to-red-600 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600 sm:w-auto">
+              <span className="relative z-10 inline-flex w-full items-center justify-center gap-2.5 px-7 py-3 text-base font-medium">
                 <ShoppingBag className="w-5 h-5 mr-2" />
                 Khám Phá Cửa Hàng
                 <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-              </Button>
+              </span>
+              <SeasonalButtonTrim />
             </Link>
             
-            <Link href="/services" className="w-full sm:w-auto">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto border-rose-200 text-rose-700 hover:bg-rose-50">
+            <Link href="/services" className="seasonal-cta relative isolate w-full rounded-xl border-2 border-rose-200 text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-600 sm:w-auto">
+              <span className="relative z-10 inline-flex w-full items-center justify-center gap-2.5 px-7 py-3 text-base font-medium">
                 <Code2 className="w-5 h-5 mr-2" />
                 Dịch Vụ & Bảng Giá
-              </Button>
+              </span>
+              <SeasonalButtonTrim secondary />
             </Link>
           </div>
         </div>

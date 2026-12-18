@@ -8,6 +8,7 @@ import { motion, type Variants } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import Link from 'next/link';
+import DisplayCount from '@/components/campaigns/DisplayCount';
 import Card from '@/components/ui/Card';
 import { type Service } from '@/lib/types/database';
 import ImageWithSkeleton from '@/components/ui/ImageWithSkeleton';
@@ -113,7 +114,7 @@ export default function HomeServices({ services }: HomeServicesProps) {
                         <div>
                           <div className="flex items-center gap-1.5 text-sm font-medium text-slate-500 mb-1">
                             <LucideIcons.Eye className="w-4 h-4" />
-                            <span>{service.views?.toLocaleString() || 0}</span>
+                            <DisplayCount type="service" value={service.views} />
                           </div>
                           <div className="text-lg font-bold text-rose-600">
                             {service.price_range || 'Liên hệ'}

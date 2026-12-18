@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import DisplayCount from '@/components/campaigns/DisplayCount';
 import { ArrowUpRight, FileArchive } from 'lucide-react';
 
 import type { NsoBuilderSettings, NsoBuildVersion, NsoPlatformOffer, NsoStoreChannel } from '@/lib/types/database';
@@ -44,7 +45,7 @@ export default function NsoBuilderProduct({ settings, versions, offers }: Props)
         </div>
         <div className="mt-5 flex items-end justify-between border-t border-rose-100 pt-4">
           <div><p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Giá từ</p><p className="mt-0.5 text-xl font-black text-rose-600">{price(minPrice)}</p></div>
-          <div className="text-right"><p className="text-xs font-bold text-emerald-600">Tạo tự động</p><p className="mt-1 text-[11px] text-slate-400">{totalBuilt.toLocaleString('vi-VN')} lượt tạo</p></div>
+          <div className="text-right"><p className="text-xs font-bold text-emerald-600">Tạo tự động</p><p className="mt-1 text-[11px] text-slate-500"><DisplayCount type="product" value={totalBuilt} label="lượt tạo" /></p></div>
         </div>
       </div>
     </Link>

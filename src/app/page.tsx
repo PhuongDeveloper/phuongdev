@@ -10,6 +10,7 @@ import HomeServices from '@/components/sections/HomeServices';
 import HomeProducts from '@/components/sections/HomeProducts';
 import HomeBlogs from '@/components/sections/HomeBlogs';
 import FeaturedProjects from '@/components/sections/FeaturedProjects';
+import { SeasonalCorner } from '@/components/campaigns/SeasonalDecorations';
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -38,6 +39,7 @@ export default async function HomePage() {
       <Navbar siteConfig={siteConfig} />
       <main className="min-h-screen">
         <HeroSection siteConfig={siteConfig} />
+        <SeasonalCorner />
         
         {/* Lưới thông tin hiển thị ngay trang chủ */}
         <div className="relative">

@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import VoucherPicker, { voucherTargetKey } from './VoucherPicker';
+import type { VoucherSelection } from './VoucherPicker';
+import type { VoucherTarget } from '@/lib/vouchers/config';
 import { Clock3, Download, ExternalLink, LoaderCircle, QrCode, RefreshCcw, RefreshCw, X } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/client';
@@ -67,6 +70,8 @@ export default function NsoBuilderWorkspace({ settings, versions, channels, offe
   const [qrData, setQrData] = useState<QrData | null>(null);
   const [countdown, setCountdown] = useState(0);
   const [checkingPayment, setCheckingPayment] = useState(false);
+  const [voucher, setVoucher] = useState<VoucherSelection>(null);
+  const [voucherBusy, setVoucherBusy] = useState(false);
   const checkingPaymentRef = useRef(false);
 
   const selectedVersion = activeVersions.find((item) => item.code === selectedCode) || activeVersions[0];
@@ -77,6 +82,11 @@ export default function NsoBuilderWorkspace({ settings, versions, channels, offe
   const selectedPrice = platform === 'jar'
     ? Number(selectedVersion?.price || 0) + (cloneBundle ? Number(selectedVersion?.clone_bundle_price || 0) : 0)
     : Number(selectedOffer?.price || 0);
+  const voucherTarget: VoucherTarget | null = platform === 'jar'
+    ? selectedVersion ? { kind: 'jar', version_code: selectedVersion.code, output_kind: cloneBundle ? 'clone_bundle' : 'single' } : null
+    : selectedOffer ? { kind: 'access', offer_id: selectedOffer.id } : null;
+  const applied = voucher?.targetKey === voucherTargetKey(voucherTarget) && voucher.quote.subtotal === selectedPrice ? voucher.quote : null;
+  const payable = applied?.total ?? selectedPrice;
 
   const loadHistory = useCallback(async () => {
     setLoadingHistory(true);
@@ -135,6 +145,7 @@ export default function NsoBuilderWorkspace({ settings, versions, channels, offe
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (submitting || voucherBusy) return;
     if (platform === 'jar' && !selectedVersion) return;
     if (platform !== 'jar' && (!selectedChannel || !selectedOffer)) return;
     setSubmitting(true);
@@ -152,6 +163,8 @@ export default function NsoBuilderWorkspace({ settings, versions, channels, offe
           server_host: serverHost,
           server_port: serverPort,
           idempotency_key: crypto.randomUUID(),
+          voucher_code: applied?.code,
+          voucher_total: applied?.total,
         }),
       });
       const data = await response.json();
@@ -177,7 +190,7 @@ export default function NsoBuilderWorkspace({ settings, versions, channels, offe
     if (!form?.reportValidity()) return;
     if (platform === 'jar' && !selectedVersion) return;
     if (platform !== 'jar' && (!selectedChannel || !selectedOffer)) return;
-    if (selectedPrice <= 0) return;
+    if (payable <= 0 || voucherBusy) return;
 
     setSubmitting(true);
     setError('');
@@ -196,6 +209,8 @@ export default function NsoBuilderWorkspace({ settings, versions, channels, offe
           server_host: serverHost,
           server_port: serverPort,
           idempotency_key: crypto.randomUUID(),
+          voucher_code: applied?.code,
+          voucher_total: applied?.total,
         }),
       });
       const data = await response.json();
@@ -333,7 +348,7 @@ export default function NsoBuilderWorkspace({ settings, versions, channels, offe
         <aside className="lg:sticky lg:top-24">
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <p className="text-sm font-bold leading-5 text-slate-800">{selectionName}</p>
-            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4"><span className="text-sm text-slate-500">Tổng</span><strong className="text-xl font-black text-rose-600">{formatPrice(selectedPrice)}</strong></div>
+            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4"><span className="text-sm text-slate-500">Tổng</span><strong className="text-xl font-black text-rose-600">{formatPrice(qrData?.amount ?? payable)}</strong></div>
             {balance !== null && <p className="mt-2 text-xs text-slate-400">Số dư {balance.toLocaleString('vi-VN')}đ</p>}
             {error && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2.5 text-xs font-bold text-red-600">{error}</p>}
             {message && <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-700">{message}</p>}
@@ -356,8 +371,12 @@ export default function NsoBuilderWorkspace({ settings, versions, channels, offe
               </div>
             ) : (
               <>
-                <button form="nso-builder-form" disabled={submitting || (platform === 'jar' ? !selectedVersion : !selectedOffer)} className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#ed4c50] text-sm font-bold text-white transition hover:bg-rose-600 disabled:opacity-60">{submitting && <LoaderCircle className="h-4 w-4 animate-spin" />}{submitting ? 'Đang tạo...' : 'Thanh toán bằng ví'}</button>
-                {selectedPrice > 0 && <button type="button" disabled={submitting} onClick={() => void startQrPayment()} className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 disabled:opacity-60"><QrCode className="h-4 w-4 text-rose-500" />Thanh toán QR</button>}
+                {voucherTarget && selectedPrice > 0 && <div className="mt-3">
+                  <VoucherPicker target={voucherTarget} subtotal={selectedPrice} disabled={submitting}
+                    applied={applied} onApply={setVoucher} onBusy={setVoucherBusy} />
+                </div>}
+                <button form="nso-builder-form" disabled={submitting || voucherBusy || (platform === 'jar' ? !selectedVersion : !selectedOffer)} className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#ed4c50] text-sm font-bold text-white transition hover:bg-rose-600 disabled:opacity-60">{submitting && <LoaderCircle className="h-4 w-4 animate-spin" />}{submitting ? 'Đang tạo...' : payable === 0 ? 'Nhận miễn phí' : 'Thanh toán bằng ví'}</button>
+                {payable > 0 && <button type="button" disabled={submitting || voucherBusy} onClick={() => void startQrPayment()} className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 disabled:opacity-60"><QrCode className="h-4 w-4 text-rose-500" />Thanh toán QR</button>}
               </>
             )}
           </div>

@@ -7,6 +7,7 @@
 import { motion, type Variants } from 'framer-motion';
 import { ArrowRight, Clock, CalendarDays, Eye } from 'lucide-react';
 import Link from 'next/link';
+import DisplayCount from '@/components/campaigns/DisplayCount';
 import Card from '@/components/ui/Card';
 import { type Blog } from '@/lib/types/database';
 import { formatDate, truncateText } from '@/utils/helpers';
@@ -94,7 +95,7 @@ export default function HomeBlogs({ blogs }: HomeBlogsProps) {
                       </div>
                       <div className="flex items-center gap-1.5 font-medium">
                         <Eye className="w-3.5 h-3.5" />
-                        <span>{blog.views?.toLocaleString() || 0}</span>
+                        <DisplayCount type="blog" value={blog.views} />
                       </div>
                     </div>
                     

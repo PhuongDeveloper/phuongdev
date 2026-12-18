@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import ViewTracker from '@/components/ui/ViewTracker';
+import DisplayCount from '@/components/campaigns/DisplayCount';
 import * as LucideIcons from 'lucide-react';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -107,6 +108,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                 </p>
                 
                 <div className="flex flex-wrap gap-4 items-center">
+                  <p className="text-sm text-slate-600"><DisplayCount type="service" value={service.views} /></p>
                   {service.price_range && (
                     <div className="px-4 py-2 bg-slate-100 rounded-xl font-bold text-slate-700">
                       Giá tham khảo: <span className="text-rose-600">{service.price_range}</span>

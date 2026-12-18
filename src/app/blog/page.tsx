@@ -6,6 +6,7 @@ import { Calendar, User, ArrowRight } from 'lucide-react';
 import { formatDate } from '@/utils/helpers';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+import DisplayCount from '@/components/campaigns/DisplayCount';
 
 export const metadata: Metadata = {
   title: 'Blog Công Nghệ',
@@ -99,6 +100,7 @@ export default async function BlogPage() {
                       {blog.excerpt || 'Đang cập nhật mô tả...'}
                     </p>
                     
+                    <p className="mb-3 text-xs text-slate-600"><DisplayCount type="blog" value={blog.views} /></p>
                     <div className="flex items-center justify-between pt-4 border-t border-slate-100 mt-auto">
                       <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
                         {siteConfig.avt_url || siteConfig.avatar_url || siteConfig.author_avatar ? (

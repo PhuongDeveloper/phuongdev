@@ -309,7 +309,8 @@ export default function NavbarClient({
                     return (
                       <motion.div key={link.href} initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: index * 0.05 }}>
                         <Link href={link.href} className={cn('flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all', isActive ? theme === 'dark' ? 'bg-white/[0.07] text-rose-400' : 'bg-rose-50 text-rose-600' : theme === 'dark' ? 'text-white/65 hover:bg-white/[0.05]' : 'text-slate-600 hover:bg-slate-50')}>
-                          <Icon className="w-4 h-4" />{link.label}
+                          <Icon className="w-4 h-4" />
+                          {link.label}
                         </Link>
                       </motion.div>
                     );

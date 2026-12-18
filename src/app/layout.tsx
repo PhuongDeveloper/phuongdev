@@ -6,7 +6,9 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { getSiteUrl } from '@/lib/site-url';
+import Campaigns from '@/components/campaigns/Campaigns';
 import './globals.css';
+import './campaigns.css';
 
 const inter = Inter({
   subsets: ['latin', 'vietnamese'],
@@ -56,7 +58,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" className={inter.variable} data-scroll-behavior="smooth">
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased"><Campaigns>{children}</Campaigns></body>
     </html>
   );
 }

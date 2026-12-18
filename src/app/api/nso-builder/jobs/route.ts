@@ -5,6 +5,7 @@ import { createNsoJar, createNsoJarBundle, safeJarFilePart } from '@/lib/nso-bui
 import { uuidPattern, validateNsoServer } from '@/lib/nso-builder/validation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import { voucherCode, voucherCodePattern } from '@/lib/vouchers/config';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -16,6 +17,8 @@ type CreateJobPayload = {
   server_port?: number;
   output_kind?: 'single' | 'clone_bundle';
   idempotency_key?: string;
+  voucher_code?: string;
+  voucher_total?: number;
 };
 
 async function authenticatedUser() {
@@ -54,6 +57,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Dữ liệu gửi lên không đúng định dạng.' }, { status: 400 });
   }
 
+  const voucher = voucherCode(payload.voucher_code);
+  if (payload.voucher_code && (!voucherCodePattern.test(voucher) || !Number.isSafeInteger(payload.voucher_total) || Number(payload.voucher_total) < 0)) return NextResponse.json({ error: 'Hãy áp dụng lại voucher.' }, { status: 422 });
   const versionCode = String(payload.version_code || '').trim();
   const serverName = String(payload.server_name || '').trim();
   const serverHost = String(payload.server_host || '').trim().toLowerCase();
@@ -96,7 +101,19 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Bạn đã tạo quá nhiều file trong một giờ. Vui lòng thử lại sau.' }, { status: 429 });
   }
   const totalPrice = Number(version.price) + (outputKind === 'clone_bundle' ? Number(version.clone_bundle_price) : 0);
-  if (Number(profile.coin_balance) < totalPrice) {
+  let payable = totalPrice;
+  if (voucher) {
+    const { data, error } = await admin.rpc('quote_store_voucher', {
+      p_user_id: user.id, p_code: voucher, p_subtotal: totalPrice, p_lock: false,
+    });
+    if (error || !data) return NextResponse.json({ error: 'Chưa kiểm tra được voucher.' }, { status: 503 });
+    if (data.error) return NextResponse.json({ error: data.error }, { status: 422 });
+    payable = Number(data.total);
+    if (payable !== payload.voucher_total) {
+      return NextResponse.json({ error: 'Giá sau giảm đã thay đổi. Hãy áp dụng lại voucher.' }, { status: 409 });
+    }
+  }
+  if (Number(profile.coin_balance) < payable) {
     return NextResponse.json({ error: 'Số dư ví không đủ.', need_recharge: true }, { status: 400 });
   }
 
@@ -120,7 +137,7 @@ export async function POST(request: NextRequest) {
     if (uploadError) throw uploadError;
     uploaded = true;
 
-    const { data, error } = await admin.rpc('purchase_completed_nso_build', {
+    const { data, error } = await admin.rpc(voucher ? 'purchase_completed_nso_build_voucher' : 'purchase_completed_nso_build', {
       p_job_id: jobId,
       p_user_id: user.id,
       p_version_code: versionCode,
@@ -132,6 +149,7 @@ export async function POST(request: NextRequest) {
       p_output_path: outputPath,
       p_output_name: outputName,
       p_output_size: output.length,
+      ...(voucher ? { p_voucher_code: voucher, p_expected_total: payload.voucher_total } : {}),
     });
     if (error) throw error;
     if (!data?.success) {

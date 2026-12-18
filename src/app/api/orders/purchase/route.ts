@@ -5,12 +5,15 @@ import { createVietQrUrl, getPaymentSettings, paymentConfig, publicBankDetails }
 import { createTransactionCode } from '@/lib/payments/transaction-code';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import { voucherCode, voucherCodePattern } from '@/lib/vouchers/config';
 
 type PurchasePayload = {
   product_id?: string;
   variant_id?: string;
   quantity?: number;
   payment_method?: 'coin' | 'bank_qr';
+  voucher_code?: string;
+  voucher_total?: number;
 };
 
 async function sendDeliveryEmail(body: Record<string, unknown>) {
@@ -33,6 +36,11 @@ export async function POST(request: NextRequest) {
     if (!user) return NextResponse.json({ error: 'Vui lòng đăng nhập để mua hàng.' }, { status: 401 });
 
     const payload = (await request.json()) as PurchasePayload;
+    const code = voucherCode(payload.voucher_code);
+    if (payload.voucher_code && (!voucherCodePattern.test(code) || !Number.isSafeInteger(payload.voucher_total) || Number(payload.voucher_total) < 0)) {
+      return NextResponse.json({ error: 'Mã voucher không hợp lệ.' }, { status: 422 });
+    }
+    const voucherArgs = code ? { p_voucher_code: code, p_expected_total: payload.voucher_total } : {};
     const quantity = Number(payload.quantity ?? 1);
     if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100) {
       return NextResponse.json({ error: 'Số lượng không hợp lệ.' }, { status: 400 });
@@ -78,10 +86,11 @@ export async function POST(request: NextRequest) {
     const product = Array.isArray(variant.products) ? variant.products[0] : variant.products;
 
     if (payload.payment_method === 'coin') {
-      const { data: result, error } = await admin.rpc('purchase_variant_with_wallet', {
+      const { data: result, error } = await admin.rpc(code ? 'purchase_variant_with_wallet_voucher' : 'purchase_variant_with_wallet', {
         p_user_id: user.id,
         p_variant_id: variantId,
         p_quantity: quantity,
+        ...voucherArgs,
       });
 
       if (error) {
@@ -133,12 +142,13 @@ export async function POST(request: NextRequest) {
 
     const transactionCode = createTransactionCode();
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-    const { data: result, error } = await admin.rpc('create_bank_variant_purchase', {
+    const { data: result, error } = await admin.rpc(code ? 'create_bank_variant_purchase_voucher' : 'create_bank_variant_purchase', {
       p_user_id: user.id,
       p_variant_id: variantId,
       p_quantity: quantity,
       p_transaction_code: transactionCode,
       p_expires_at: expiresAt,
+      ...voucherArgs,
     });
 
     if (error) {

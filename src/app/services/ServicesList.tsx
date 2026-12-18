@@ -10,6 +10,7 @@ import * as LucideIcons from 'lucide-react';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Link from 'next/link';
+import DisplayCount from '@/components/campaigns/DisplayCount';
 import { type Service } from '@/lib/types/database';
 
 interface ServicesListProps {
@@ -81,6 +82,7 @@ export default function ServicesList({ services }: ServicesListProps) {
                   {service.title}
                 </h3>
                 <div className="flex-1 mb-4">
+                  <p className="mb-2 text-xs text-slate-600"><DisplayCount type="service" value={service.views} /></p>
                   {service.price_range && (
                     <span className="inline-block px-3 py-1 bg-rose-50 border border-rose-100 text-sm font-semibold text-rose-700 rounded-full mb-4">
                       {service.price_range}

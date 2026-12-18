@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import DisplayCount from '@/components/campaigns/DisplayCount';
 import { notFound } from 'next/navigation';
 import {
   ArrowLeft,
@@ -157,7 +158,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-500">
                   <span className="flex items-center gap-1.5 font-bold text-amber-400"><Star className="h-4 w-4 fill-current" />5.0</span>
-                  <span className="flex items-center gap-1.5"><ShoppingBag className="h-4 w-4" />Đã bán <b className="text-slate-700">{product.total_sold.toLocaleString('vi-VN')}</b></span>
+                  <span className="flex items-center gap-1.5"><ShoppingBag className="h-4 w-4" /><DisplayCount type="product" value={product.total_sold} /></span>
                   <span className="flex items-center gap-1.5"><Box className="h-4 w-4" />{finiteVariants.length ? `Còn ${totalStock.toLocaleString('vi-VN')}` : 'Kho không giới hạn'}</span>
                   <span className="flex items-center gap-1.5"><PackageCheck className="h-4 w-4" />Từ {minimumPrice === 0 ? 'miễn phí' : `${minimumPrice.toLocaleString('vi-VN')}đ`}</span>
                 </div>

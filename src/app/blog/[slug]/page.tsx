@@ -49,6 +49,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import ViewTracker from '@/components/ui/ViewTracker';
+import DisplayCount from '@/components/campaigns/DisplayCount';
 
 export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = await params;
@@ -143,6 +144,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                 </div>
               )}
               <span className="text-slate-900">{blog.author}</span>
+              <DisplayCount type="blog" value={blog.views} />
             </div>
             {blog.published_at && (
               <div className="flex items-center gap-2">

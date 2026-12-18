@@ -25,6 +25,10 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import type { Product, ProductVariant, UserProfile } from '@/lib/types/database';
 import { cn } from '@/utils/helpers';
+import VoucherPicker, { voucherTargetKey } from '@/components/store/VoucherPicker';
+import type { VoucherSelection } from '@/components/store/VoucherPicker';
+import type { VoucherTarget } from '@/lib/vouchers/config';
+import DisplayCount from '@/components/campaigns/DisplayCount';
 
 type PurchaseStatus = 'idle' | 'loading' | 'qr_pending' | 'success' | 'error';
 
@@ -91,6 +95,8 @@ export default function ProductPurchase({ product, variants }: ProductPurchasePr
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [showLoginHint, setShowLoginHint] = useState(false);
+  const [voucher, setVoucher] = useState<VoucherSelection>(null);
+  const [voucherBusy, setVoucherBusy] = useState(false);
   const checkingRef = useRef(false);
   const [supabase] = useState(() => createClient());
 
@@ -100,6 +106,9 @@ export default function ProductPurchase({ product, variants }: ProductPurchasePr
     ? Math.max(1, Math.min(selected.purchase_limit, selected.inventory_policy === 'finite' ? selected.stock_quantity : selected.purchase_limit))
     : 1;
   const total = selected ? selected.price * quantity : 0;
+  const voucherTarget: VoucherTarget | null = selected ? { kind: 'product', variant_id: selected.id, quantity } : null;
+  const applied = voucher?.targetKey === voucherTargetKey(voucherTarget) && voucher.quote.subtotal === total ? voucher.quote : null;
+  const payable = applied?.total ?? total;
 
   const loadProfile = useCallback(async (userId: string) => {
     const { data } = await supabase.from('user_profiles').select('*').eq('id', userId).single();
@@ -196,7 +205,7 @@ export default function ProductPurchase({ product, variants }: ProductPurchasePr
   };
 
   const purchase = async (paymentMethod: 'coin' | 'bank_qr') => {
-    if (!selected || isOutOfStock || !(await requireAuth())) return;
+    if (!selected || isOutOfStock || voucherBusy || status === 'loading' || !(await requireAuth())) return;
     setStatus('loading');
     setError('');
     try {
@@ -208,6 +217,8 @@ export default function ProductPurchase({ product, variants }: ProductPurchasePr
           variant_id: selected.id,
           quantity,
           payment_method: paymentMethod,
+          voucher_code: applied?.code,
+          voucher_total: applied?.total,
         }),
       });
       const data = await response.json();
@@ -245,7 +256,8 @@ export default function ProductPurchase({ product, variants }: ProductPurchasePr
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Gói đang chọn</p>
-            <p className="mt-1 text-3xl font-black tracking-tight text-rose-600">{formatPrice(total)}</p>
+            <p className="mt-1 text-3xl font-black tracking-tight text-rose-600">{formatPrice(payable)}</p>
+            {applied && <p className="text-xs text-slate-500 line-through">{formatPrice(total)}</p>}
           </div>
           <span className={cn(
             'mt-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold',
@@ -301,7 +313,7 @@ export default function ProductPurchase({ product, variants }: ProductPurchasePr
                     <span className="mt-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                       <span>{variant.inventory_policy === 'unlimited' ? 'Kho không giới hạn' : `Còn ${variant.stock_quantity}`}</span>
                       <span>•</span>
-                      <span>Đã bán {variant.sold_count.toLocaleString('vi-VN')}</span>
+                      <DisplayCount type="product" value={variant.sold_count} />
                     </span>
                   </span>
                 </div>
@@ -334,6 +346,11 @@ export default function ProductPurchase({ product, variants }: ProductPurchasePr
             </div>
           </div>
 
+          {voucherTarget && total > 0 && (
+            <VoucherPicker target={voucherTarget} subtotal={total} disabled={status === 'loading'}
+              applied={applied} onApply={setVoucher} onBusy={setVoucherBusy} />
+          )}
+
           {user && profile && (
             <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs">
               <span className="flex items-center gap-2 text-slate-500"><Coins className="h-3.5 w-3.5" />Số dư ví</span>
@@ -351,17 +368,17 @@ export default function ProductPurchase({ product, variants }: ProductPurchasePr
 
           <button
             type="button"
-            disabled={isOutOfStock || status === 'loading'}
+            disabled={isOutOfStock || status === 'loading' || voucherBusy}
             onClick={() => purchase('coin')}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 px-4 py-3 text-sm font-black text-white shadow-lg shadow-rose-200 transition hover:from-rose-700 hover:to-red-600 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <WalletCards className="h-4 w-4" />
-            {status === 'loading' ? 'Đang giữ hàng...' : selected.price === 0 ? 'Nhận miễn phí' : `Mua bằng ví • ${formatPrice(total)}`}
+            {status === 'loading' ? 'Đang giữ hàng...' : payable === 0 ? 'Nhận miễn phí' : `Mua bằng ví • ${formatPrice(payable)}`}
           </button>
-          {selected.price > 0 && (
+          {payable > 0 && (
             <button
               type="button"
-              disabled={isOutOfStock || status === 'loading'}
+              disabled={isOutOfStock || status === 'loading' || voucherBusy}
               onClick={() => purchase('bank_qr')}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 disabled:opacity-45"
             >

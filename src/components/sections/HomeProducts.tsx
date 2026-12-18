@@ -5,7 +5,8 @@
 'use client';
 
 import { motion, type Variants } from 'framer-motion';
-import { ArrowRight, ShoppingCart, Download, Eye } from 'lucide-react';
+import { ArrowRight, ShoppingCart, Download, ShoppingBag } from 'lucide-react';
+import DisplayCount from '@/components/campaigns/DisplayCount';
 import Link from 'next/link';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
@@ -14,7 +15,7 @@ import { type Product } from '@/lib/types/database';
 import { formatCurrency } from '@/utils/helpers';
 
 interface HomeProductsProps {
-  products: Array<Pick<Product, 'id' | 'title' | 'slug' | 'description' | 'price' | 'image_url' | 'category' | 'views'>>;
+  products: Array<Pick<Product, 'id' | 'title' | 'slug' | 'description' | 'price' | 'image_url' | 'category' | 'total_sold'>>;
 }
 
 const containerVariants: Variants = {
@@ -103,8 +104,8 @@ export default function HomeProducts({ products }: HomeProductsProps) {
                   </p>
                   
                   <div className="flex items-center gap-1.5 text-sm text-slate-500 font-medium mb-4">
-                    <Eye className="w-4 h-4" />
-                    <span>{product.views?.toLocaleString() || 0}</span>
+                    <ShoppingBag className="w-4 h-4" />
+                    <DisplayCount type="product" value={product.total_sold} />
                   </div>
                   
                   <Link href={`/store/${product.slug}`} className="block mt-auto w-full">

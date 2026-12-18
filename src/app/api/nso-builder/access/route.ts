@@ -4,6 +4,7 @@ import { ensureUserProfile } from '@/lib/auth/ensure-user-profile';
 import { uuidPattern, validateNsoServer } from '@/lib/nso-builder/validation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import { voucherCode, voucherCodePattern } from '@/lib/vouchers/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +14,8 @@ type PurchasePayload = {
   server_host?: string;
   server_port?: number;
   idempotency_key?: string;
+  voucher_code?: string;
+  voucher_total?: number;
 };
 
 async function authenticatedUser() {
@@ -56,6 +59,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Dữ liệu gửi lên không đúng định dạng.' }, { status: 400 });
   }
 
+  const voucher = voucherCode(payload.voucher_code);
+  if (payload.voucher_code && (!voucherCodePattern.test(voucher) || !Number.isSafeInteger(payload.voucher_total) || Number(payload.voucher_total) < 0)) return NextResponse.json({ error: 'Hãy áp dụng lại voucher.' }, { status: 422 });
   const offerId = String(payload.offer_id || '').trim();
   const serverName = String(payload.server_name || '').trim();
   const serverHost = String(payload.server_host || '').trim().toLowerCase();
@@ -75,7 +80,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Không thể khởi tạo hồ sơ mua hàng.' }, { status: 500 });
   }
 
-  const { data, error } = await admin.rpc('purchase_nso_server_access', {
+  const { data, error } = await admin.rpc(voucher ? 'purchase_nso_server_access_voucher' : 'purchase_nso_server_access', {
     p_order_id: crypto.randomUUID(),
     p_user_id: user.id,
     p_offer_id: offerId,
@@ -83,6 +88,7 @@ export async function POST(request: NextRequest) {
     p_server_host: serverHost,
     p_server_port: serverPort,
     p_idempotency_key: idempotencyKey,
+    ...(voucher ? { p_voucher_code: voucher, p_expected_total: payload.voucher_total } : {}),
   });
   if (error) {
     console.error('[NSO Access] Purchase RPC failed', error);

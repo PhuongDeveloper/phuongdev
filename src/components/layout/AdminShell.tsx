@@ -18,11 +18,13 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Megaphone,
   Settings2,
   ShieldCheck,
   ShoppingCart,
   Hammer,
   Tags,
+  TicketPercent,
   Users,
   X,
 } from 'lucide-react';
@@ -35,6 +37,7 @@ const commerceLinks = [
   { href: '/admin/products', label: 'Sản phẩm & kho', icon: Boxes },
   { href: '/admin/nso-builder', label: 'Build Ninja School', icon: Hammer },
   { href: '/admin/orders', label: 'Đơn hàng', icon: ShoppingCart },
+  { href: '/admin/vouchers', label: 'Voucher', icon: TicketPercent },
   { href: '/admin/transactions', label: 'Đối soát nạp tiền', icon: CircleDollarSign },
   { href: '/admin/payments', label: 'Cấu hình thanh toán', icon: WalletCards },
   { href: '/admin/users', label: 'Khách hàng', icon: Users },
@@ -42,6 +45,7 @@ const commerceLinks = [
 ];
 
 const contentLinks = [
+  { href: '/admin/site-config/campaigns', label: 'Giao diện & bảng tin', icon: Megaphone },
   { href: '/admin/site-config', label: 'Cấu hình website', icon: Settings2 },
   { href: '/admin/about', label: 'Giới thiệu', icon: Globe2 },
   { href: '/admin/projects', label: 'Dự án', icon: FolderKanban },
@@ -62,7 +66,10 @@ export default function AdminShell({ children, user }: AdminShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isActive = (href: string) => href === '/admin' ? pathname === href : pathname.startsWith(href);
+  const isActive = (href: string) => {
+    if (href === '/admin' || href === '/admin/site-config') return pathname === href;
+    return pathname === href || pathname.startsWith(href + '/');
+  };
   const current = [...commerceLinks, ...contentLinks].find((link) => isActive(link.href)) || commerceLinks[0];
 
   const logout = async () => {

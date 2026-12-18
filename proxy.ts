@@ -37,6 +37,6 @@ export const config = {
   // Supabase cần có cơ hội làm mới cookie trên mọi lần điều hướng, không chỉ
   // ở trang bảo vệ. Bỏ qua tài nguyên tĩnh để không tạo request thừa.
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|api/site-campaigns$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 };

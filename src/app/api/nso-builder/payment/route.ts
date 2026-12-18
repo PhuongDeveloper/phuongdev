@@ -6,6 +6,7 @@ import { createVietQrUrl, getPaymentSettings, publicBankDetails } from '@/lib/pa
 import { createTransactionCode } from '@/lib/payments/transaction-code';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import { voucherCode, voucherCodePattern } from '@/lib/vouchers/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,8 @@ type PaymentPayload = {
   server_host?: string;
   server_port?: number;
   idempotency_key?: string;
+  voucher_code?: string;
+  voucher_total?: number;
 };
 
 export async function POST(request: NextRequest) {
@@ -32,6 +35,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Dữ liệu gửi lên không đúng định dạng.' }, { status: 400 });
   }
 
+  const voucher = voucherCode(payload.voucher_code);
+  if (payload.voucher_code && (!voucherCodePattern.test(voucher) || !Number.isSafeInteger(payload.voucher_total) || Number(payload.voucher_total) < 0)) return NextResponse.json({ error: 'Hãy áp dụng lại voucher.' }, { status: 422 });
   const purchaseKind = payload.purchase_kind === 'access' ? 'access' : 'jar';
   const versionCode = String(payload.version_code || '').trim();
   const outputKind = payload.output_kind === 'clone_bundle' ? 'clone_bundle' : 'single';
@@ -63,7 +68,7 @@ export async function POST(request: NextRequest) {
 
   const transactionCode = createTransactionCode();
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-  const { data, error } = await admin.rpc('create_nso_bank_purchase', {
+  const { data, error } = await admin.rpc(voucher ? 'create_nso_bank_purchase_voucher' : 'create_nso_bank_purchase', {
     p_user_id: user.id,
     p_purchase_kind: purchaseKind,
     p_version_code: purchaseKind === 'jar' ? versionCode : null,
@@ -75,6 +80,7 @@ export async function POST(request: NextRequest) {
     p_idempotency_key: idempotencyKey,
     p_transaction_code: transactionCode,
     p_expires_at: expiresAt,
+    ...(voucher ? { p_voucher_code: voucher, p_expected_total: payload.voucher_total } : {}),
   });
 
   if (error) {

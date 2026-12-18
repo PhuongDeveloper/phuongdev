@@ -8,6 +8,7 @@ import { ArrowUpRight, Box, PackageX, Search, ShoppingBag, SlidersHorizontal } f
 import type { ProductWithVariants } from '@/lib/types/database';
 import type { NsoBuilderSettings, NsoBuildVersion, NsoPlatformOffer, NsoStoreChannel } from '@/lib/types/database';
 import NsoBuilderProduct from '@/components/store/NsoBuilderProduct';
+import DisplayCount from '@/components/campaigns/DisplayCount';
 import { cn } from '@/utils/helpers';
 
 type ProductsListProps = {
@@ -113,7 +114,7 @@ export default function ProductsList({ products, nsoBuilder }: ProductsListProps
                     <div><p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Giá từ</p><p className="mt-0.5 text-xl font-black text-rose-600">{formatPrice(minPrice)}</p></div>
                     <div className="text-right">
                       <span className={cn('inline-flex items-center gap-1.5 text-xs font-bold', inStock ? 'text-emerald-600' : 'text-red-500')}><span className={cn('h-1.5 w-1.5 rounded-full', inStock ? 'bg-emerald-500' : 'bg-red-500')} />{inStock ? finite.length ? `Còn ${stock}` : 'Còn hàng' : 'Hết hàng'}</span>
-                      <p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-slate-400"><Box className="h-3 w-3" />Đã bán {product.total_sold.toLocaleString('vi-VN')}</p>
+                      <p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-slate-500"><Box className="h-3 w-3" /><DisplayCount type="product" value={product.total_sold} /></p>
                     </div>
                   </div>
                 </div>
