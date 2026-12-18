@@ -4,6 +4,8 @@
 
 'use client';
 
+import { uploadImage } from '@/lib/image-upload-client';
+
 import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -129,18 +131,8 @@ export default function BlogsClient({ initialBlogs }: BlogsClientProps) {
     if (!file) return;
 
     setIsUploadingInline(true);
-    const form = new FormData();
-    form.append('image', file);
-
     try {
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: form,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Upload failed');
-      
-      const imageUrl = data.url;
+      const imageUrl = await uploadImage(file);
       const markdownImage = `\n![${file.name}](${imageUrl})\n`;
       
       // Chèn markdown vào vị trí con trỏ

@@ -4,6 +4,8 @@
 
 'use client';
 
+import { uploadImage } from '@/lib/image-upload-client';
+
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import DataTable from '@/components/admin/DataTable';
@@ -169,17 +171,9 @@ export default function SiteConfigClient({ initialData }: SiteConfigClientProps)
                     const file = e.target.files?.[0];
                     if (!file) return;
                     try {
-                      const formData = new FormData();
-                      formData.append('image', file);
-                      const res = await fetch('/api/upload', {
-                        method: 'POST',
-                        body: formData,
-                      });
-                      if (!res.ok) throw new Error('Upload failed');
-                      const data = await res.json();
-                      setValue(data.url);
+                      setValue(await uploadImage(file));
                     } catch (error) {
-                      alert('Lỗi upload ảnh!');
+                      alert(error instanceof Error ? error.message : 'Không thể tải ảnh.');
                     }
                   }}
                   className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"

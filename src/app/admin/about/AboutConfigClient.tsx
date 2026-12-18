@@ -1,5 +1,7 @@
 'use client';
 
+import { uploadImage } from '@/lib/image-upload-client';
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -79,23 +81,10 @@ export default function AboutConfigClient({ initialConfig }: AboutConfigClientPr
     setError(null);
 
     try {
-      const formData = new FormData();
-      formData.append('image', file);
-
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Lỗi upload ảnh');
-      }
-
-      const data = await response.json();
-      setConfig({ ...config, about_avatar_url: data.url });
-    } catch (err: any) {
-      setError(err.message || 'Có lỗi xảy ra khi upload ảnh.');
+      const url = await uploadImage(file);
+      setConfig((current) => ({ ...current, about_avatar_url: url }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Có lỗi xảy ra khi tải ảnh.');
     } finally {
       setIsUploading(false);
     }

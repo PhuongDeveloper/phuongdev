@@ -1,6 +1,6 @@
 /* ==========================================================================
    Component ImageUpload - Upload ảnh với xem trước (preview)
-   Gửi file lên /api/upload và trả về URL ảnh từ ImgBB
+   Tải ảnh lên kho ảnh và trả về URL công khai.
    ========================================================================== */
 
 'use client';
@@ -9,26 +9,14 @@ import { useState, useRef } from 'react';
 import Image from 'next/image';
 import { Upload, X, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { cn } from '@/utils/helpers';
+import { imageUploadAccept, maxImageUploadMb } from '@/lib/image-upload';
+import { uploadImage } from '@/lib/image-upload-client';
 
 interface ImageUploadProps {
   value?: string | null;
   onChange: (url: string | null) => void;
   label?: string;
   className?: string;
-}
-
-async function readUploadResponse(response: Response) {
-  const text = await response.text();
-  if (!text) return {} as { error?: string; url?: string };
-  try {
-    return JSON.parse(text) as { error?: string; url?: string };
-  } catch {
-    return {
-      error: response.ok
-        ? 'Máy chủ trả về dữ liệu ảnh không hợp lệ.'
-        : `Upload thất bại (mã ${response.status}).`,
-    };
-  }
 }
 
 export default function ImageUpload({
@@ -50,24 +38,7 @@ export default function ImageUpload({
     setIsUploading(true);
 
     try {
-      const formData = new FormData();
-      formData.append('image', file);
-
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-        credentials: 'same-origin',
-        cache: 'no-store',
-      });
-
-      const data = await readUploadResponse(response);
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Không thể upload ảnh.');
-      }
-
-      if (!data.url) throw new Error('Máy chủ không trả về đường dẫn ảnh.');
-      onChange(data.url);
+      onChange(await uploadImage(file));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi khi upload ảnh.');
     } finally {
@@ -137,7 +108,7 @@ export default function ImageUpload({
                   Nhấn để chọn ảnh
                 </span>
                 <p className="text-xs text-slate-400 mt-1">
-                  JPEG, PNG, GIF, WebP (tối đa 32MB)
+                  JPEG, PNG, GIF, WebP (tối đa {maxImageUploadMb} MB)
                 </p>
               </div>
             </>
@@ -149,7 +120,7 @@ export default function ImageUpload({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/gif,image/webp"
+        accept={imageUploadAccept}
         onChange={handleFileChange}
         className="hidden"
       />
