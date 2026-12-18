@@ -118,7 +118,7 @@ export default function AnnouncementBoard({ slides }: { slides: AnnouncementSlid
           </div>
           <div className="campaign-panel__scroll">
             <div key={slide.id} className="campaign-slide">
-              <div className="campaign-panel__banner">
+              <div data-seasonal-cover="" data-seasonal-ornament="bells" className="campaign-panel__banner">
                 <Image src={slide.banner_url} alt="" fill sizes="(max-width: 660px) 94vw, 640px" unoptimized />
               </div>
               <div className="campaign-panel__copy">

@@ -16,7 +16,7 @@ export default function ProductGallery({ title, imageUrl, galleryImages }: Produ
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-xl shadow-slate-200/60">
+      <div data-seasonal-cover="left" data-seasonal-ornament="bells" className="relative aspect-[16/10] overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-xl shadow-slate-200/60">
         {activeImage ? (
           <Image src={activeImage} alt={title} fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 68vw" onError={() => setActiveImage('')} />
         ) : (

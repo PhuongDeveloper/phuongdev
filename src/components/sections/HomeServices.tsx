@@ -9,6 +9,7 @@ import { ArrowRight } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import Link from 'next/link';
 import DisplayCount from '@/components/campaigns/DisplayCount';
+import { noelOrnamentAt } from '@/lib/campaigns/config';
 import Card from '@/components/ui/Card';
 import { type Service } from '@/lib/types/database';
 import ImageWithSkeleton from '@/components/ui/ImageWithSkeleton';
@@ -48,7 +49,7 @@ export default function HomeServices({ services }: HomeServicesProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div className="max-w-2xl">
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            <h2 data-seasonal-heading="" className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
               Dịch Vụ Cung Cấp
             </h2>
             <p className="text-lg text-slate-600">
@@ -57,6 +58,7 @@ export default function HomeServices({ services }: HomeServicesProps) {
           </div>
           <Link
             href="/services"
+            data-seasonal-button="quiet"
             className="hidden md:inline-flex items-center text-rose-600 font-medium hover:text-rose-700 transition-colors group"
           >
             Xem tất cả dịch vụ
@@ -71,7 +73,7 @@ export default function HomeServices({ services }: HomeServicesProps) {
           viewport={{ once: true, margin: '-100px' }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
-          {services.map((service) => {
+          {services.map((service, index) => {
             const Icon = getIconByName(service.icon_name);
 
             return (
@@ -80,7 +82,7 @@ export default function HomeServices({ services }: HomeServicesProps) {
                   <Card variant="glass" hoverable padding="none" className="h-full w-full flex flex-col relative overflow-hidden group border-slate-100 hover:border-rose-100 cursor-pointer transition-all">
                     
                     {/* Ảnh Banner */}
-                    <div className="relative h-48 bg-slate-100 overflow-hidden shrink-0">
+                    <div data-seasonal-cover="" data-seasonal-ornament={noelOrnamentAt(index + 2)} className="relative h-48 bg-slate-100 overflow-hidden shrink-0">
                       {service.image_url ? (
                         <ImageWithSkeleton
                           src={service.image_url}
@@ -135,6 +137,7 @@ export default function HomeServices({ services }: HomeServicesProps) {
         <div className="mt-8 text-center md:hidden">
           <Link
             href="/services"
+            data-seasonal-button="quiet"
             className="inline-flex items-center text-rose-600 font-medium hover:text-rose-700 transition-colors group"
           >
             Xem tất cả dịch vụ

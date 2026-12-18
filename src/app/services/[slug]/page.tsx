@@ -66,9 +66,9 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       <ViewTracker table="services" slug={service.slug} />
       <Navbar siteConfig={siteConfig} />
 
-      <article className="flex-1 pt-24 pb-20">
+      <article data-seasonal-page="" className="flex-1 pt-24 pb-20">
         {service.image_url && (
-          <div className="w-full h-[30vh] md:h-[40vh] relative mb-12">
+          <div data-seasonal-cover="" className="w-full h-[30vh] md:h-[40vh] relative mb-12">
             <Image
               src={service.image_url}
               alt={service.title}
@@ -83,7 +83,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
         <div className={`max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 ${service.image_url ? '-mt-32 relative z-10' : ''}`}>
           
           {/* Nút quay lại */}
-          <Link href="/services" className={`inline-flex items-center gap-2 mb-8 font-medium transition-colors ${
+          <Link href="/services" data-seasonal-button="quiet" className={`inline-flex items-center gap-2 mb-8 font-medium transition-colors ${
             service.image_url 
               ? 'text-white/80 hover:text-white bg-black/20 px-4 py-2 rounded-full backdrop-blur-md' 
               : 'text-slate-500 hover:text-rose-600'
@@ -92,7 +92,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           </Link>
 
           {/* Header */}
-          <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-slate-100 mb-12 relative overflow-hidden">
+          <div data-seasonal-panel="" className="bg-white rounded-3xl p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-slate-100 mb-12 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-rose-50 rounded-full blur-3xl opacity-50 -mr-20 -mt-20 pointer-events-none" />
             
             <div className="flex items-start gap-6 relative z-10 flex-col md:flex-row">
@@ -100,7 +100,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                 {icon}
               </div>
               <div>
-                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">
+                <h1 data-seasonal-heading="" className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">
                   {service.title}
                 </h1>
                 <p className="text-lg text-slate-600 mb-6 leading-relaxed">

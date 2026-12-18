@@ -59,6 +59,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
+        data-seasonal-button={variant === 'primary' ? 'accent' : 'quiet'}
         className={cn(
           'inline-flex items-center justify-center font-medium transition-all duration-200 cursor-pointer',
           'disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none',

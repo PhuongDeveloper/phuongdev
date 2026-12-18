@@ -30,11 +30,11 @@ export default async function NsoBuilderPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar siteConfig={siteConfig} />
-      <main className="pb-16 pt-24">
+      <main data-seasonal-page="" className="pb-16 pt-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <Link href="/store" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-rose-500"><ArrowLeft className="h-4 w-4" />Cửa hàng</Link>
+          <Link href="/store" data-seasonal-button="quiet" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-rose-500"><ArrowLeft className="h-4 w-4" />Cửa hàng</Link>
           <header className="mb-8 mt-6 border-b border-slate-200 pb-6">
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Ninja School</h1>
+            <h1 data-seasonal-heading="" className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Ninja School</h1>
             <p className="mt-2 text-sm text-slate-500">Tạo game theo server</p>
           </header>
 

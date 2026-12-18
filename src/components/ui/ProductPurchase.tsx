@@ -251,7 +251,7 @@ export default function ProductPurchase({ product, variants }: ProductPurchasePr
   const deliveryKeys = successData?.delivery_data?.filter((item) => item.key) || [];
 
   return (
-    <aside className="rounded-[28px] border border-slate-200 bg-white p-4 text-slate-900 shadow-xl shadow-slate-200/70 lg:sticky lg:top-24">
+    <aside data-seasonal-panel="" className="rounded-[28px] border border-slate-200 bg-white p-4 text-slate-900 shadow-xl shadow-slate-200/70 lg:sticky lg:top-24">
       <div className="border-b border-slate-100 px-2 pb-4">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -370,6 +370,7 @@ export default function ProductPurchase({ product, variants }: ProductPurchasePr
             type="button"
             disabled={isOutOfStock || status === 'loading' || voucherBusy}
             onClick={() => purchase('coin')}
+            data-seasonal-button="accent"
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 px-4 py-3 text-sm font-black text-white shadow-lg shadow-rose-200 transition hover:from-rose-700 hover:to-red-600 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <WalletCards className="h-4 w-4" />
@@ -446,7 +447,7 @@ export default function ProductPurchase({ product, variants }: ProductPurchasePr
           )}
 
           {successData.download_url && (
-            <a href={successData.download_url} target="_blank" rel="noopener noreferrer" className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 px-4 py-3 text-sm font-black text-white transition hover:from-rose-700 hover:to-red-600">
+            <a href={successData.download_url} target="_blank" rel="noopener noreferrer" data-seasonal-button="accent" className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 px-4 py-3 text-sm font-black text-white transition hover:from-rose-700 hover:to-red-600">
               <Download className="h-4 w-4" /> Tải sản phẩm
             </a>
           )}

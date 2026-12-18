@@ -92,10 +92,10 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <ViewTracker table="blogs" slug={blog.slug} />
       <Navbar siteConfig={siteConfig} />
-      <article className="pt-24 pb-20 flex-1">
+      <article data-seasonal-page="" className="pt-24 pb-20 flex-1">
         {/* Cover Image Header */}
       {blog.cover_image && (
-        <div className="w-full h-[40vh] md:h-[50vh] relative mb-12">
+        <div data-seasonal-cover="" className="w-full h-[40vh] md:h-[50vh] relative mb-12">
           <Image
             src={blog.cover_image}
             alt={blog.title}
@@ -110,12 +110,12 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-32 relative z-10">
         
         {/* Nút quay lại */}
-        <Link href="/blog" className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-8 font-medium transition-colors bg-black/20 px-4 py-2 rounded-full backdrop-blur-md">
+        <Link href="/blog" data-seasonal-button="quiet" className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-8 font-medium transition-colors bg-black/20 px-4 py-2 rounded-full backdrop-blur-md">
           <ArrowLeft className="w-4 h-4" /> Quay lại danh sách
         </Link>
 
         {/* Bài viết Header */}
-        <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-slate-100 mb-12">
+        <div data-seasonal-panel="" className="bg-white rounded-3xl p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-slate-100 mb-12">
           {blog.tags && blog.tags.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-6">
               {blog.tags.map((tag: string) => (
@@ -126,7 +126,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
             </div>
           )}
           
-          <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 mb-6 leading-tight">
+          <h1 data-seasonal-heading="" className="text-3xl md:text-5xl font-extrabold text-slate-900 mb-6 leading-tight">
             {blog.title}
           </h1>
 
@@ -164,10 +164,10 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
         {blog.source_url && <p className="mt-8 flex items-center gap-2 border-l-2 border-slate-200 pl-4 text-sm text-slate-500"><ExternalLink className="h-4 w-4 shrink-0" />Nguồn tham khảo: <a href={blog.source_url} target="_blank" rel="noreferrer" className="truncate text-rose-600 hover:text-rose-700">{blog.source_name || blog.source_url}</a></p>}
 
-        <section aria-labelledby="related-products-title" className="mt-12 rounded-3xl border border-rose-100 bg-gradient-to-br from-rose-50 via-white to-amber-50 p-6 md:p-8">
+        <section aria-labelledby="related-products-title" data-seasonal-panel="" className="mt-12 rounded-3xl border border-rose-100 bg-gradient-to-br from-rose-50 via-white to-amber-50 p-6 md:p-8">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-rose-600">Giải pháp thực hành</p><h2 id="related-products-title" className="mt-2 text-2xl font-bold text-slate-900">Cần tool hoặc source để triển khai nhanh?</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Khám phá các sản phẩm số, source code và công cụ hỗ trợ từ PhuongDev.</p></div>
-            <Link href="/store" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700"><ShoppingBag className="h-4 w-4" />Xem cửa hàng</Link>
+            <Link href="/store" data-seasonal-button="accent" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700"><ShoppingBag className="h-4 w-4" />Xem cửa hàng</Link>
           </div>
           {featuredProducts && featuredProducts.length > 0 && <div className="mt-6 grid gap-3 md:grid-cols-3">{featuredProducts.map((product) => <Link key={product.slug} href={`/store/${product.slug}`} className="rounded-2xl border border-white bg-white/90 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><p className="line-clamp-2 font-semibold text-slate-900">{product.title}</p><p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-500">{product.description}</p><p className="mt-3 text-sm font-bold text-rose-600">{Number(product.price).toLocaleString('vi-VN')}đ</p></Link>)}</div>}
         </section>

@@ -9,5 +9,5 @@ export const DisplayMultipliersContext = createContext(defaultMultipliers);
 export default function DisplayCount({ type, value, label }: { type: DisplayStat; value?: number | null; label?: string }) {
   const multiplier = useContext(DisplayMultipliersContext)[type];
   const description = label ?? (type === 'product' ? 'lượt bán' : 'lượt xem');
-  return <span>{Math.round(Number(value ?? 0) * multiplier).toLocaleString('vi-VN')} {description}{multiplier !== 1 && ' quy đổi'}</span>;
+  return <span>{Math.round(Number(value ?? 0) * multiplier).toLocaleString('vi-VN')} {description}{type !== 'product' && multiplier !== 1 && ' quy đổi'}</span>;
 }

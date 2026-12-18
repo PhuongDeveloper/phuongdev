@@ -47,6 +47,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
     return (
       <div
         ref={ref}
+        data-seasonal-panel=""
         className={cn(
           'rounded-2xl overflow-hidden',
           variantClasses[variant],

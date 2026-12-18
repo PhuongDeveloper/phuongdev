@@ -32,6 +32,14 @@ export default function Campaigns({ children }: { children: ReactNode }) {
   }, [publicPage]);
 
   const settings = publicPage && campaign ? campaign.settings : defaultCampaignSettings;
+
+  useEffect(() => {
+    if (settings.theme === 'none') return;
+    const root = document.documentElement;
+    root.dataset.seasonalTheme = settings.theme;
+    return () => { delete root.dataset.seasonalTheme; };
+  }, [settings.theme]);
+
   return (
     <CampaignContext.Provider value={settings}>
       <DisplayMultipliersContext.Provider value={publicPage && campaign?.multipliers ? campaign.multipliers : defaultMultipliers}>

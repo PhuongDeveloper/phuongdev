@@ -60,3 +60,9 @@ export function isThemeId(value: unknown): value is ThemeId {
 export function assetUrl(file: string) {
   return '/seasonal/' + file;
 }
+
+const noelOrnaments = ['stocking', 'candy', 'wreath', 'bells'] as const;
+
+export function noelOrnamentAt(index: number) {
+  return noelOrnaments[index % noelOrnaments.length];
+}

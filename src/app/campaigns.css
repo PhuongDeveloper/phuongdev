@@ -34,6 +34,12 @@
 
 .seasonal-corner__art img { display: block; width: 100%; height: auto; }
 
+.seasonal-corner[data-placement="footer"] {
+  --art-size: clamp(4.75rem, 9vw, 6.5rem);
+  height: calc(var(--art-size) + .5rem);
+  margin-bottom: -1.25rem;
+}
+
 .seasonal-corner__detail {
   right: calc(1rem + var(--art-size) * .68);
   top: calc(var(--art-size) * .64);
@@ -161,6 +167,171 @@
   box-shadow: inset 0 -2px #e5b45d, inset 0 0 0 1px rgb(237 197 125 / .39);
 }
 
+html[data-seasonal-theme="noel"] {
+  --season-trim: #7dbec7;
+  --season-trim-light: #e7f8fb;
+  --season-sticker-surface: #f3fbfa;
+  --season-action-art: url("/seasonal/noel-present.webp");
+  --season-cover-art: url("/seasonal/noel-snowflake.svg");
+  --season-page-glow: #dbeeea;
+  --season-dark-surface: #143a30;
+  --season-light-text: #d5fae7;
+  --noel-stocking: url("/seasonal/noel-stocking.webp");
+  --noel-candy: url("/seasonal/noel-candy.webp");
+  --noel-wreath: url("/seasonal/noel-wreath.webp");
+  --noel-bells: url("/seasonal/noel-bells.webp");
+}
+
+html[data-seasonal-theme="tet"] {
+  --season-trim: #d6a04e;
+  --season-trim-light: #ffe1ac;
+  --season-sticker-surface: #fff3ea;
+  --season-action-art: url("/seasonal/tet-envelope.svg");
+  --season-cover-art: url("/seasonal/tet-blossom.svg");
+  --season-page-glow: #f9e1da;
+  --season-dark-surface: #631e30;
+  --season-light-text: #ffe0a0;
+}
+
+html[data-seasonal-theme="black-friday"] {
+  --season-trim: #a77f40;
+  --season-trim-light: #f5d18b;
+  --season-sticker-surface: #f9efda;
+  --season-action-art: url("/seasonal/friday-tag.svg");
+  --season-cover-art: var(--season-action-art);
+  --season-page-glow: #f0e5d1;
+  --season-dark-surface: #28252b;
+  --season-light-text: #f5d18b;
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-page] {
+  background-image: radial-gradient(ellipse at 85% 0, var(--season-page-glow), transparent 68%);
+  background-size: 100% clamp(15rem, 45vw, 26rem);
+  background-repeat: no-repeat;
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-header] {
+  box-shadow: 0 1px color-mix(in srgb, var(--season-trim) 42%, transparent);
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-footer] {
+  border-top-color: color-mix(in srgb, var(--season-trim) 48%, #e2e8f0);
+  background-image: linear-gradient(180deg, var(--season-page-glow), transparent 10rem);
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-emblem] {
+  background-color: var(--season-sticker-surface);
+  color: var(--season-dark-surface);
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-profile] {
+  background-color: var(--season-dark-surface);
+}
+
+/* Absolute decoration keeps the controls' dimensions and click targets intact. */
+:where(html[data-seasonal-theme]) :where(button, [role="button"], [data-seasonal-button]) {
+  position: relative;
+}
+
+:where(html[data-seasonal-theme]) :where(button, [role="button"], [data-seasonal-button])::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: auto 21% 1px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--season-trim) 30%, var(--season-trim-light) 68%, transparent);
+  opacity: .78;
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-button="accent"]::before {
+  inset-inline: 9%;
+  background: linear-gradient(90deg, transparent, var(--season-trim-light) 24% 76%, transparent);
+  opacity: .94;
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-button="accent"]::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -.53rem .13rem auto auto;
+  width: 1.05rem;
+  height: 1.05rem;
+  background: var(--season-action-art) center / contain no-repeat;
+  transform: rotate(12deg);
+  filter: drop-shadow(0 1px 1px rgb(25 27 38 / .22));
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-panel] {
+  border-top-color: color-mix(in srgb, var(--season-trim) 47%, #e2e8f0);
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-filter]:not(:focus) {
+  border-color: color-mix(in srgb, var(--season-trim) 40%, #e2e8f0);
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-cover]::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  inset: .65rem .7rem auto auto;
+  width: clamp(1.75rem, 3.7vw, 2.1rem);
+  aspect-ratio: 1;
+  border: 1px solid rgb(255 255 255 / .8);
+  border-radius: .6rem;
+  background: var(--season-cover-art) center / 64% no-repeat, var(--season-sticker-surface);
+  box-shadow: 0 2px 6px rgb(15 23 42 / .17);
+  transform: rotate(9deg);
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-cover="left"]::after {
+  inset-inline: .7rem auto;
+  transform: rotate(-9deg);
+}
+
+/* The pale outline follows the cutout rather than filling its corners. */
+:where(html[data-seasonal-theme="noel"]) [data-seasonal-cover]::after {
+  width: clamp(2.55rem, 4.2vw, 3.25rem);
+  border: 0;
+  border-radius: 0;
+  background: var(--noel-ornament, var(--noel-wreath)) center / contain no-repeat;
+  box-shadow: none;
+  transform: rotate(var(--noel-angle, 8deg));
+  filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff)
+    drop-shadow(0 -1px #fff) drop-shadow(0 2px 2px rgb(15 23 42 / .35));
+}
+
+:where(html[data-seasonal-theme="noel"]) [data-seasonal-ornament="stocking"] {
+  --noel-ornament: var(--noel-stocking);
+  --noel-angle: -12deg;
+}
+
+:where(html[data-seasonal-theme="noel"]) [data-seasonal-ornament="candy"] {
+  --noel-ornament: var(--noel-candy);
+  --noel-angle: 15deg;
+}
+
+:where(html[data-seasonal-theme="noel"]) [data-seasonal-ornament="bells"] {
+  --noel-ornament: var(--noel-bells);
+  --noel-angle: -8deg;
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-heading]::after {
+  content: "";
+  display: block;
+  width: 3.4rem;
+  height: .75rem;
+  margin: .55rem auto 0 0;
+  background:
+    var(--season-cover-art) right center / .75rem no-repeat,
+    linear-gradient(90deg, var(--season-trim), var(--season-trim-light)) left center / 2.4rem 1px no-repeat;
+}
+
+:where(html[data-seasonal-theme]) [data-seasonal-heading="center"]::after {
+  margin-inline: auto;
+}
+
 .seasonal-snow {
   position: fixed;
   z-index: 2;
@@ -233,8 +404,8 @@ body:has(.campaign-ticker[data-visible="true"]) { padding-bottom: calc(3rem + en
   display: flex;
   flex-direction: column;
   max-height: min(48rem, calc(100dvh - 2rem));
-  background: #151923;
-  border: 1px solid #3a4150;
+  background: var(--season-dark-surface, #151923);
+  border: 1px solid var(--season-trim, #3a4150);
   border-radius: 1.45rem;
   overflow: hidden;
   box-shadow: 0 32px 100px rgb(3 6 14 / .45);
@@ -262,7 +433,7 @@ body:has(.campaign-ticker[data-visible="true"]) { padding-bottom: calc(3rem + en
 @keyframes campaign-slide-in { from { opacity: .45; } }
 
 .campaign-panel__copy { padding: clamp(1rem, 4vw, 1.65rem) clamp(1.1rem, 5vw, 1.85rem); }
-.campaign-panel__kind { color: #fda4af; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.campaign-panel__kind { color: var(--season-light-text, #fda4af); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .campaign-panel__copy h2 { margin-top: .35rem; font-size: clamp(1.45rem, 5vw, 2.05rem); font-weight: 850; letter-spacing: -.035em; line-height: 1.2; overflow-wrap: anywhere; }
 .campaign-panel__copy h2:focus { outline: none; }
 .campaign-panel__body { margin-top: .7rem; font-size: .92rem; color: #d1d8e4; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -286,9 +457,9 @@ body:has(.campaign-ticker[data-visible="true"]) { padding-bottom: calc(3rem + en
   inset: auto 0 0;
   visibility: hidden;
   opacity: 0;
-  background: #151923;
+  background: var(--season-dark-surface, #151923);
   color: white;
-  border-top: 1px solid #424b5b;
+  border-top: 1px solid var(--season-trim, #424b5b);
   padding-bottom: env(safe-area-inset-bottom);
 }
 

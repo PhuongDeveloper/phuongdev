@@ -7,6 +7,7 @@
 import { motion, type Variants } from 'framer-motion';
 import { ArrowRight, ShoppingCart, Download, ShoppingBag } from 'lucide-react';
 import DisplayCount from '@/components/campaigns/DisplayCount';
+import { noelOrnamentAt } from '@/lib/campaigns/config';
 import Link from 'next/link';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
@@ -43,7 +44,7 @@ export default function HomeProducts({ products }: HomeProductsProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div className="max-w-2xl">
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            <h2 data-seasonal-heading="" className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
               Cửa Hàng Mã Nguồn
             </h2>
             <p className="text-lg text-slate-600">
@@ -52,6 +53,7 @@ export default function HomeProducts({ products }: HomeProductsProps) {
           </div>
           <Link
             href="/store"
+            data-seasonal-button="quiet"
             className="hidden md:inline-flex items-center text-rose-600 font-medium hover:text-rose-700 transition-colors group"
           >
             Vào cửa hàng
@@ -66,11 +68,11 @@ export default function HomeProducts({ products }: HomeProductsProps) {
           viewport={{ once: true, margin: '-100px' }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
-          {products.map((product) => (
+          {products.map((product, index) => (
             <motion.div key={product.id} variants={itemVariants}>
               <Card variant="glass" hoverable padding="none" className="h-full flex flex-col overflow-hidden border-slate-200">
                 {/* Ảnh Banner sản phẩm */}
-                <div className="relative aspect-video w-full bg-slate-100 overflow-hidden shrink-0 group">
+                <div data-seasonal-cover="left" data-seasonal-ornament={noelOrnamentAt(index)} className="relative aspect-video w-full bg-slate-100 overflow-hidden shrink-0 group">
                   {product.image_url ? (
                     <ImageWithSkeleton
                       src={product.image_url}
@@ -135,6 +137,7 @@ export default function HomeProducts({ products }: HomeProductsProps) {
         <div className="mt-8 text-center md:hidden">
           <Link
             href="/store"
+            data-seasonal-button="quiet"
             className="inline-flex items-center text-rose-600 font-medium hover:text-rose-700 transition-colors group"
           >
             Vào cửa hàng

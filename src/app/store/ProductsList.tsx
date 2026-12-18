@@ -9,6 +9,7 @@ import type { ProductWithVariants } from '@/lib/types/database';
 import type { NsoBuilderSettings, NsoBuildVersion, NsoPlatformOffer, NsoStoreChannel } from '@/lib/types/database';
 import NsoBuilderProduct from '@/components/store/NsoBuilderProduct';
 import DisplayCount from '@/components/campaigns/DisplayCount';
+import { noelOrnamentAt } from '@/lib/campaigns/config';
 import { cn } from '@/utils/helpers';
 
 type ProductsListProps = {
@@ -51,13 +52,14 @@ export default function ProductsList({ products, nsoBuilder }: ProductsListProps
       <div className="flex flex-col gap-4 border-b border-slate-100 pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-[11px] font-black uppercase tracking-[0.18em] text-rose-500">Danh mục đang mở bán</p>
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">Kho sản phẩm số</h2>
+          <h2 data-seasonal-heading="" className="mt-2 text-2xl font-black tracking-tight text-slate-950">Kho sản phẩm số</h2>
           <p className="mt-1 text-sm text-slate-500">{resultCount} sản phẩm phù hợp</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="relative min-w-0 sm:w-72">
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
+              data-seasonal-filter=""
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Tìm tool, source code..."
@@ -66,7 +68,7 @@ export default function ProductsList({ products, nsoBuilder }: ProductsListProps
           </label>
           <label className="relative">
             <SlidersHorizontal className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <select value={category} onChange={(event) => setCategory(event.target.value)} className="h-11 min-w-44 appearance-none rounded-xl border border-slate-200 bg-white pl-10 pr-8 text-sm font-semibold text-slate-700 outline-none focus:border-rose-300 focus:ring-4 focus:ring-rose-100">
+            <select data-seasonal-filter="" value={category} onChange={(event) => setCategory(event.target.value)} className="h-11 min-w-44 appearance-none rounded-xl border border-slate-200 bg-white pl-10 pr-8 text-sm font-semibold text-slate-700 outline-none focus:border-rose-300 focus:ring-4 focus:ring-rose-100">
               <option value="all">Tất cả danh mục</option>
               {categories.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
@@ -81,7 +83,7 @@ export default function ProductsList({ products, nsoBuilder }: ProductsListProps
       ) : (
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {builderVisible && nsoBuilder && <NsoBuilderProduct {...nsoBuilder} />}
-          {filtered.map((product) => {
+          {filtered.map((product, index) => {
             const variants = (product.product_variants || []).filter((variant) => variant.is_active);
             const prices = variants.map((variant) => Number(variant.price));
             const minPrice = prices.length ? Math.min(...prices) : Number(product.price);
@@ -90,8 +92,8 @@ export default function ProductsList({ products, nsoBuilder }: ProductsListProps
             const inStock = variants.some((variant) => variant.inventory_policy === 'unlimited' || variant.stock_quantity > 0);
 
             return (
-              <Link key={product.id} href={`/store/${product.slug}`} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-900/10">
-                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+              <Link key={product.id} href={`/store/${product.slug}`} data-seasonal-panel="" className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-900/10">
+                <div data-seasonal-cover="" data-seasonal-ornament={noelOrnamentAt(index + (builderVisible ? 1 : 0))} className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                   {product.image_url && !failedImages.has(product.id) ? (
                     <Image src={product.image_url} alt={product.title} fill className="object-contain transition duration-500 group-hover:scale-[1.015]" sizes="(max-width: 768px) 100vw, 33vw" onError={() => setFailedImages((current) => new Set(current).add(product.id))} />
                   ) : (

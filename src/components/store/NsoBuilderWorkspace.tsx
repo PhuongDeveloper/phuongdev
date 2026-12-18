@@ -375,7 +375,7 @@ export default function NsoBuilderWorkspace({ settings, versions, channels, offe
                   <VoucherPicker target={voucherTarget} subtotal={selectedPrice} disabled={submitting}
                     applied={applied} onApply={setVoucher} onBusy={setVoucherBusy} />
                 </div>}
-                <button form="nso-builder-form" disabled={submitting || voucherBusy || (platform === 'jar' ? !selectedVersion : !selectedOffer)} className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#ed4c50] text-sm font-bold text-white transition hover:bg-rose-600 disabled:opacity-60">{submitting && <LoaderCircle className="h-4 w-4 animate-spin" />}{submitting ? 'Đang tạo...' : payable === 0 ? 'Nhận miễn phí' : 'Thanh toán bằng ví'}</button>
+                <button form="nso-builder-form" data-seasonal-button="accent" disabled={submitting || voucherBusy || (platform === 'jar' ? !selectedVersion : !selectedOffer)} className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#ed4c50] text-sm font-bold text-white transition hover:bg-rose-600 disabled:opacity-60">{submitting && <LoaderCircle className="h-4 w-4 animate-spin" />}{submitting ? 'Đang tạo...' : payable === 0 ? 'Nhận miễn phí' : 'Thanh toán bằng ví'}</button>
                 {payable > 0 && <button type="button" disabled={submitting || voucherBusy} onClick={() => void startQrPayment()} className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-sm font-bold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 disabled:opacity-60"><QrCode className="h-4 w-4 text-rose-500" />Thanh toán QR</button>}
               </>
             )}

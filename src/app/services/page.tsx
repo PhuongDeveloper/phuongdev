@@ -30,7 +30,7 @@ export default async function ServicesPage() {
   return (
     <div className="bg-slate-50 min-h-screen flex flex-col">
       <Navbar siteConfig={siteConfig} />
-      <main className="flex-1 pt-32 pb-24">
+      <main data-seasonal-page="" className="flex-1 pt-32 pb-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
           {/* Danh sách dịch vụ (Client Component cho animation) */}
           <ServicesList services={services || []} />

@@ -108,7 +108,7 @@ export default function ProfilePageClient() {
 
   if (isLoading) {
     return (
-      <main className="flex-1 pt-24 pb-16 bg-slate-50 min-h-screen">
+      <main data-seasonal-page="" className="flex-1 pt-24 pb-16 bg-slate-50 min-h-screen">
         <div className="max-w-4xl mx-auto px-4">
           <Card variant="solid" padding="none" className="mb-6 overflow-hidden border-none shadow-sm">
             <div className="bg-rose-600/10 p-6 flex items-center justify-between flex-wrap gap-4 min-h-[120px]">
@@ -153,12 +153,12 @@ export default function ProfilePageClient() {
 
   return (
     <>
-      <main className="flex-1 pt-24 pb-16">
+      <main data-seasonal-page="" className="flex-1 pt-24 pb-16">
         <div className="max-w-4xl mx-auto px-4">
 
           {/* Profile Header Card */}
           <Card variant="solid" padding="none" className="mb-6 overflow-hidden border-none shadow-sm">
-            <div className="bg-rose-600 p-6 text-white">
+            <div data-seasonal-profile="" className="bg-rose-600 p-6 text-white">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-2xl bg-white/20 border border-white/20 flex items-center justify-center text-xl font-bold flex-shrink-0 text-white">

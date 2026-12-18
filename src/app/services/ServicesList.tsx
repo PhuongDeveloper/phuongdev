@@ -11,6 +11,7 @@ import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Link from 'next/link';
 import DisplayCount from '@/components/campaigns/DisplayCount';
+import { noelOrnamentAt } from '@/lib/campaigns/config';
 import { type Service } from '@/lib/types/database';
 
 interface ServicesListProps {
@@ -56,14 +57,14 @@ export default function ServicesList({ services }: ServicesListProps) {
       initial="hidden"
       animate="visible"
     >
-      {services.map((service) => {
+      {services.map((service, index) => {
         const Icon = getIconByName(service.icon_name);
 
         return (
           <motion.div key={service.id} variants={itemVariants} className="flex h-full">
             <Card variant="glass" hoverable padding="none" className="w-full flex flex-col relative overflow-hidden group">
               {/* Ảnh Banner */}
-              <div className="relative aspect-[16/9] w-full bg-slate-100 overflow-hidden shrink-0">
+              <div data-seasonal-cover="" data-seasonal-ornament={noelOrnamentAt(index + 2)} className="relative aspect-[16/9] w-full bg-slate-100 overflow-hidden shrink-0">
                 {service.image_url ? (
                   <img
                     src={service.image_url}

@@ -2,6 +2,8 @@
 
 The cutouts from [FreePNG](https://freepng.net) are published as [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The SVG stickers use the **Flat** collection from [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) under the [MIT license](LICENSE-fluent.txt). The files are served locally.
 
+The Noel card ornaments are transparent renders from [Mint](https://mint.gg/free-3d-models) under CC0 1.0. They were cropped and resized to WebP from [Hanging Stocking](https://mint.gg/free-3d-models/hanging-stocking), [Candy Cane Bundle](https://mint.gg/free-3d-models/candy-cane-bundle), [Christmas Door Wreath](https://mint.gg/free-3d-models/christmas-door-wreath), and [Christmas Bell Pair](https://mint.gg/free-3d-models/christmas-bell-pair).
+
 | Theme | Upstream artwork | Changes |
 | --- | --- | --- |
 | Noel | [Green Christmas Tree with Gold Bows](https://freepng.net/png/green-christmas-tree-with-gold-bows-png), [Red Present Box with Golden Satin Ribbon](https://freepng.net/png/red-present-box-with-golden-satin-ribbon-png), [Snowflake](https://github.com/microsoft/fluentui-emoji/tree/main/assets/Snowflake/Flat) | Cropped and resized the cutouts. Animated warm lights over the tree in a transparent GIF and kept a static WebP of the same tree. |

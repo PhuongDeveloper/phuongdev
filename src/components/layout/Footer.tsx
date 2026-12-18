@@ -8,6 +8,7 @@ import { Code2, MessageCircle, Mail, Heart, ArrowRight } from 'lucide-react';
 import { FaFacebook as Facebook, FaTelegram as Telegram } from 'react-icons/fa';
 
 import Image from 'next/image';
+import { SeasonalCorner } from '@/components/campaigns/SeasonalDecorations';
 
 interface FooterProps {
   siteConfig?: Record<string, string>;
@@ -41,7 +42,8 @@ export default function Footer({ siteConfig = {} }: FooterProps) {
   const logoUrl = siteConfig['logo_url'];
 
   return (
-    <footer className="border-t border-slate-200 bg-white/50 backdrop-blur-sm">
+    <footer data-seasonal-footer="" className="border-t border-slate-200 bg-white/50 backdrop-blur-sm">
+      <SeasonalCorner placement="footer" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Cột 1: Thông tin thương hiệu */}
@@ -134,6 +136,7 @@ export default function Footer({ siteConfig = {} }: FooterProps) {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-seasonal-button="quiet"
                     className="p-2.5 rounded-xl bg-slate-50 text-slate-500 hover:bg-blue-50 hover:text-blue-600 transition-all"
                     aria-label={social.label}
                   >

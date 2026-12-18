@@ -10,6 +10,7 @@ import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import { Users, Link as LinkIcon } from 'lucide-react';
 import Image from 'next/image';
+import { noelOrnamentAt } from '@/lib/campaigns/config';
 
 export const metadata: Metadata = {
   title: 'Cộng Đồng',
@@ -32,11 +33,11 @@ export default async function CommunityPage() {
   return (
     <>
       <Navbar siteConfig={siteConfig} />
-      <main className="min-h-screen pt-24 pb-16 bg-slate-50">
+      <main data-seasonal-page="" className="min-h-screen pt-24 pb-16 bg-slate-50">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="text-center mb-16">
-            <div className="inline-flex items-center justify-center p-4 rounded-3xl bg-blue-100 mb-6 shadow-sm shadow-blue-200">
+            <div data-seasonal-emblem="" className="inline-flex items-center justify-center p-4 rounded-3xl bg-blue-100 mb-6 shadow-sm shadow-blue-200">
               <Users className="w-10 h-10 text-blue-600" />
             </div>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto font-medium">
@@ -48,14 +49,14 @@ export default async function CommunityPage() {
           {/* Danh sách cộng đồng */}
           <div className="space-y-6">
             {communities && communities.length > 0 ? (
-              communities.map((community) => (
+              communities.map((community, index) => (
                 <Card
                   key={community.id}
                   className="flex flex-col md:flex-row overflow-hidden border border-slate-100 hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-300 group"
                   padding="none"
                 >
                   {/* Left Banner */}
-                  <div className="w-full md:w-2/5 aspect-video md:aspect-auto md:min-h-[250px] relative bg-slate-100 overflow-hidden shrink-0 border-b md:border-b-0 md:border-r border-slate-100">
+                  <div data-seasonal-cover="" data-seasonal-ornament={noelOrnamentAt(index + 3)} className="w-full md:w-2/5 aspect-video md:aspect-auto md:min-h-[250px] relative bg-slate-100 overflow-hidden shrink-0 border-b md:border-b-0 md:border-r border-slate-100">
                     {community.image_url ? (
                       <Image
                         src={community.image_url}

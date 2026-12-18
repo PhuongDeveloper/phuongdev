@@ -78,7 +78,7 @@ export default function AboutClient({ siteConfig }: AboutClientProps) {
                 )}
               </div>
 
-              <h2 className="text-2xl font-bold text-slate-900 mb-1 text-center">
+              <h2 data-seasonal-heading="center" className="text-2xl font-bold text-slate-900 mb-1 text-center">
                 {siteConfig['about_name'] || 'PhuongDev'}
               </h2>
               <p className="text-slate-500 font-medium mb-8 uppercase tracking-widest text-xs text-center">

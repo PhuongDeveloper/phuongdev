@@ -28,7 +28,7 @@ export default async function AboutPage() {
   return (
     <>
       <Navbar siteConfig={siteConfig} />
-      <main className="min-h-screen pb-20 bg-slate-50/50">
+      <main data-seasonal-page="" className="min-h-screen pb-20 bg-slate-50/50">
         <AboutClient siteConfig={siteConfig} />
       </main>
       <Footer siteConfig={siteConfig} />

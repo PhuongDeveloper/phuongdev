@@ -1,18 +1,20 @@
 'use client';
 
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { useContext } from 'react';
 import type { CSSProperties } from 'react';
 import { assetUrl, themes } from '@/lib/campaigns/config';
 import { CampaignContext } from './context';
 
-export function SeasonalCorner() {
+export function SeasonalCorner({ placement = 'home' }: { placement?: 'home' | 'footer' }) {
+  const pathname = usePathname();
   const { theme, effects_enabled } = useContext(CampaignContext);
-  if (theme === 'none') return null;
+  if (theme === 'none' || (placement === 'footer' && pathname === '/')) return null;
   const { art, motionArt, detailArt } = themes[theme];
 
   return (
-    <div className="seasonal-corner" data-season={theme} aria-hidden="true">
+    <div className="seasonal-corner" data-season={theme} data-placement={placement} aria-hidden="true">
       <picture className="seasonal-corner__art">
         {motionArt && effects_enabled && (
           <source srcSet={assetUrl(motionArt)} media="(prefers-reduced-motion: no-preference)" />

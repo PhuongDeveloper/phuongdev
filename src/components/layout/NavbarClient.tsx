@@ -147,6 +147,7 @@ export default function NavbarClient({
   return (
     <>
       <motion.header
+        data-seasonal-header=""
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
@@ -187,7 +188,7 @@ export default function NavbarClient({
                 const Icon = link.icon;
                 return (
                   <motion.div key={link.href} initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + index * 0.1 }}>
-                    <Link href={link.href} className={cn('relative flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 group overflow-hidden', isActive ? 'text-rose-500' : theme === 'dark' ? 'text-white/65 hover:text-white' : 'text-slate-600 hover:text-slate-900')}>
+                    <Link href={link.href} data-seasonal-button="quiet" className={cn('relative flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 group overflow-hidden', isActive ? 'text-rose-500' : theme === 'dark' ? 'text-white/65 hover:text-white' : 'text-slate-600 hover:text-slate-900')}>
                       {isActive && <motion.div layoutId="navbar-active-bg" className={cn('absolute inset-0 rounded-xl -z-10', theme === 'dark' ? 'bg-white/[0.07]' : 'bg-rose-50')} transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }} />}
                       <Icon className={cn('w-4 h-4 transition-transform group-hover:scale-110', isActive && 'scale-110')} />
                       <span className="relative z-10">{link.label}</span>
@@ -282,6 +283,7 @@ export default function NavbarClient({
                   <button
                     onClick={() => setAuthModal({ open: true, tab: 'register' })}
                     id="navbar-register-btn"
+                    data-seasonal-button="accent"
                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-rose-600 to-red-500 text-white shadow-md shadow-rose-500/20 hover:shadow-rose-500/40 hover:scale-105 transition-all cursor-pointer"
                   >
                     Đăng Ký
@@ -308,7 +310,7 @@ export default function NavbarClient({
                     const Icon = link.icon;
                     return (
                       <motion.div key={link.href} initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: index * 0.05 }}>
-                        <Link href={link.href} className={cn('flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all', isActive ? theme === 'dark' ? 'bg-white/[0.07] text-rose-400' : 'bg-rose-50 text-rose-600' : theme === 'dark' ? 'text-white/65 hover:bg-white/[0.05]' : 'text-slate-600 hover:bg-slate-50')}>
+                        <Link href={link.href} data-seasonal-button="quiet" className={cn('flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all', isActive ? theme === 'dark' ? 'bg-white/[0.07] text-rose-400' : 'bg-rose-50 text-rose-600' : theme === 'dark' ? 'text-white/65 hover:bg-white/[0.05]' : 'text-slate-600 hover:bg-slate-50')}>
                           <Icon className="w-4 h-4" />
                           {link.label}
                         </Link>
@@ -339,7 +341,7 @@ export default function NavbarClient({
                       <button onClick={() => setAuthModal({ open: true, tab: 'login' })} className="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer transition-colors">
                         Đăng Nhập
                       </button>
-                      <button onClick={() => setAuthModal({ open: true, tab: 'register' })} className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 text-white text-sm font-semibold cursor-pointer">
+                      <button onClick={() => setAuthModal({ open: true, tab: 'register' })} data-seasonal-button="accent" className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-500 text-white text-sm font-semibold cursor-pointer">
                         Đăng Ký
                       </button>
                     </div>

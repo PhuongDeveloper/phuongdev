@@ -8,6 +8,7 @@ import { motion, type Variants } from 'framer-motion';
 import { ExternalLink, FolderKanban, Eye } from 'lucide-react';
 import { FaGithub as Github } from 'react-icons/fa';
 import Card from '@/components/ui/Card';
+import { noelOrnamentAt } from '@/lib/campaigns/config';
 import { type Project } from '@/lib/types/database';
 import { truncateText } from '@/utils/helpers';
 import { createClient } from '@/lib/supabase/client';
@@ -51,6 +52,7 @@ export default function FeaturedProjects({ projects }: FeaturedProjectsProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <motion.h2
+            data-seasonal-heading="center"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -86,11 +88,11 @@ export default function FeaturedProjects({ projects }: FeaturedProjectsProps) {
             }
           `}} />
 
-          {projects.map((project) => (
+          {projects.map((project, index) => (
             <motion.div key={project.id} variants={itemVariants} className="snap-start shrink-0 w-[300px] md:w-[400px]">
               <Card variant="glass" className="h-full flex flex-col overflow-hidden group border-slate-200">
                 {/* Ảnh cover (Nửa trên) */}
-                <div className="w-full aspect-video bg-slate-100 relative overflow-hidden shrink-0">
+                <div data-seasonal-cover="" data-seasonal-ornament={noelOrnamentAt(index + 1)} className="w-full aspect-video bg-slate-100 relative overflow-hidden shrink-0">
                   {project.image_url ? (
                     <ImageWithSkeleton
                       src={project.image_url}

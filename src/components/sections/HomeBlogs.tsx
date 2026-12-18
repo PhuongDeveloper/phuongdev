@@ -8,6 +8,7 @@ import { motion, type Variants } from 'framer-motion';
 import { ArrowRight, Clock, CalendarDays, Eye } from 'lucide-react';
 import Link from 'next/link';
 import DisplayCount from '@/components/campaigns/DisplayCount';
+import { noelOrnamentAt } from '@/lib/campaigns/config';
 import Card from '@/components/ui/Card';
 import { type Blog } from '@/lib/types/database';
 import { formatDate, truncateText } from '@/utils/helpers';
@@ -42,7 +43,7 @@ export default function HomeBlogs({ blogs }: HomeBlogsProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div className="max-w-2xl">
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            <h2 data-seasonal-heading="" className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
               Blog & Kiến Thức
             </h2>
             <p className="text-lg text-slate-600">
@@ -51,6 +52,7 @@ export default function HomeBlogs({ blogs }: HomeBlogsProps) {
           </div>
           <Link
             href="/blog"
+            data-seasonal-button="quiet"
             className="hidden md:inline-flex items-center text-rose-600 font-medium hover:text-rose-700 transition-colors group"
           >
             Xem tất cả bài viết
@@ -65,12 +67,12 @@ export default function HomeBlogs({ blogs }: HomeBlogsProps) {
           viewport={{ once: true, margin: '-100px' }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
-          {blogs.map((blog) => (
+          {blogs.map((blog, index) => (
             <motion.div key={blog.id} variants={itemVariants}>
               <Link href={`/blog/${blog.slug}`} className="block h-full">
                 <Card variant="glass" hoverable padding="none" className="h-full flex flex-col group overflow-hidden border-slate-100 hover:border-rose-100">
                   {/* Ảnh cover */}
-                  <div className="relative aspect-video w-full bg-slate-100 overflow-hidden">
+                  <div data-seasonal-cover="" data-seasonal-ornament={noelOrnamentAt(index + 3)} className="relative aspect-video w-full bg-slate-100 overflow-hidden">
                     {blog.cover_image ? (
                       <ImageWithSkeleton
                         src={blog.cover_image}
@@ -121,6 +123,7 @@ export default function HomeBlogs({ blogs }: HomeBlogsProps) {
         <div className="mt-8 text-center md:hidden">
           <Link
             href="/blog"
+            data-seasonal-button="quiet"
             className="inline-flex items-center text-rose-600 font-medium hover:text-rose-700 transition-colors group"
           >
             Xem tất cả bài viết

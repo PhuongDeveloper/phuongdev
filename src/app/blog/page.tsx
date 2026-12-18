@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import type { Metadata } from 'next';
+import { noelOrnamentAt } from '@/lib/campaigns/config';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Calendar, User, ArrowRight } from 'lucide-react';
@@ -37,12 +38,12 @@ export default async function BlogPage() {
   return (
     <div className="bg-slate-50 min-h-screen flex flex-col">
       <Navbar siteConfig={siteConfig} />
-      <div className="pt-32 pb-20 flex-1">
+      <main data-seasonal-page="" className="pt-32 pb-20 flex-1">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
+          <h1 data-seasonal-heading="center" className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
             Blog <span className="text-rose-600">Công Nghệ</span>
           </h1>
           <p className="text-lg text-slate-600">
@@ -53,11 +54,11 @@ export default async function BlogPage() {
         {/* Danh sách Blog */}
         {blogs && blogs.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {blogs.map((blog) => (
+            {blogs.map((blog, index) => (
               <Link key={blog.id} href={`/blog/${blog.slug}`} className="group h-full">
-                <article className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300 h-full flex flex-col">
+                <article data-seasonal-panel="" className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300 h-full flex flex-col">
                   {/* Ảnh bìa */}
-                  <div className="relative w-full h-56 bg-slate-200 overflow-hidden">
+                  <div data-seasonal-cover="" data-seasonal-ornament={noelOrnamentAt(index + 3)} className="relative w-full h-56 bg-slate-200 overflow-hidden">
                     {blog.cover_image ? (
                       <Image
                         src={blog.cover_image}
@@ -133,7 +134,7 @@ export default async function BlogPage() {
         )}
 
       </div>
-      </div>
+      </main>
       <Footer siteConfig={siteConfig} />
     </div>
   );

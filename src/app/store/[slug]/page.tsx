@@ -117,7 +117,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       <ViewTracker table="products" slug={product.slug} />
       <Navbar siteConfig={siteConfig} />
 
-      <main className="pb-20 pt-20">
+      <main data-seasonal-page="" className="pb-20 pt-20">
         <div className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex max-w-[1380px] items-center gap-2 overflow-x-auto px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
             <Link href="/store" className="whitespace-nowrap transition hover:text-rose-600">Kho sản phẩm</Link>
@@ -133,7 +133,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
         </div>
 
         <div className="mx-auto max-w-[1380px] px-4 py-7 sm:px-6 lg:px-8">
-          <Link href="/store" className="mb-5 inline-flex items-center gap-2 text-xs font-semibold text-slate-500 transition hover:text-rose-600">
+          <Link href="/store" data-seasonal-button="quiet" className="mb-5 inline-flex items-center gap-2 text-xs font-semibold text-slate-500 transition hover:text-rose-600">
             <ArrowLeft className="h-3.5 w-3.5" /> Quay lại cửa hàng
           </Link>
 
@@ -152,7 +152,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
                   <span className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-violet-700">Sản phẩm số</span>
                 </div>
 
-                <h1 className="max-w-4xl text-3xl font-black leading-tight tracking-[-0.035em] sm:text-4xl lg:text-[44px]">
+                <h1 data-seasonal-heading="" className="max-w-4xl text-3xl font-black leading-tight tracking-[-0.035em] sm:text-4xl lg:text-[44px]">
                   {product.title}
                 </h1>
 
@@ -213,7 +213,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
                 </ul>
               </div>
               {product.demo_url && (
-                <a href={product.demo_url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 text-sm font-bold transition hover:border-rose-200 hover:bg-rose-50">
+                <a href={product.demo_url} target="_blank" rel="noopener noreferrer" data-seasonal-button="quiet" className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 text-sm font-bold transition hover:border-rose-200 hover:bg-rose-50">
                   Xem bản demo <ExternalLink className="h-4 w-4 text-rose-600" />
                 </a>
               )}

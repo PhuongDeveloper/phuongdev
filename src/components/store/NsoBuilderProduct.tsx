@@ -29,8 +29,8 @@ export default function NsoBuilderProduct({ settings, versions, offers }: Props)
   const totalBuilt = versions.reduce((sum, version) => sum + Number(version.sold_count || 0), 0);
 
   return (
-    <Link href="/store/nso-builder" className="group overflow-hidden rounded-2xl border border-rose-200 bg-white text-left transition duration-300 hover:-translate-y-1 hover:border-rose-300 hover:shadow-xl hover:shadow-rose-100">
-      <div className="relative aspect-[16/10] overflow-hidden bg-rose-50">
+    <Link href="/store/nso-builder" data-seasonal-panel="" className="group overflow-hidden rounded-2xl border border-rose-200 bg-white text-left transition duration-300 hover:-translate-y-1 hover:border-rose-300 hover:shadow-xl hover:shadow-rose-100">
+      <div data-seasonal-cover="" data-seasonal-ornament="stocking" className="relative aspect-[16/10] overflow-hidden bg-rose-50">
         {settings.banner_url && !failedImage ? (
           <Image src={settings.banner_url} alt={settings.title} fill className="object-contain transition duration-500 group-hover:scale-[1.015]" sizes="(max-width: 768px) 100vw, 33vw" onError={() => setFailedImage(true)} />
         ) : (
