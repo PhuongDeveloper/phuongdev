@@ -1,5 +1,6 @@
 import ProductsClient from './ProductsClient';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { isDeletedProductSlug } from '@/lib/store/deleted-product';
 
 // Admin data depends on the authenticated request and server-only credentials.
 // Never execute these routes during static generation.
@@ -18,7 +19,7 @@ export default async function ProductsPage() {
   (keys || []).forEach((key) => {
     if (key.variant_id && !key.is_used && !key.reserved_order_id) keyCount.set(key.variant_id, (keyCount.get(key.variant_id) || 0) + 1);
   });
-  const enriched = (products || []).map((product) => ({
+  const enriched = (products || []).filter((product) => !isDeletedProductSlug(product.slug)).map((product) => ({
     ...product,
     product_variants: (product.product_variants || []).map((variant: Record<string, unknown>) => ({
       ...variant,

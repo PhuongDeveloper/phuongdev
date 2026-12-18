@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { getAdminSession } from '@/lib/auth/admin';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { deletedProductSlug, isDeletedProductSlug } from '@/lib/store/deleted-product';
 
 type VariantPayload = {
   id?: string;
@@ -130,6 +131,15 @@ async function saveProduct(payload: ProductPayload) {
   const productValue = sanitizeProduct(payload.product, payload.variants);
   let productId = payload.id;
 
+  if (isDeletedProductSlug(String(productValue.slug || ''))) {
+    return NextResponse.json({ error: 'Slug này được dành cho sản phẩm đã xóa.' }, { status: 422 });
+  }
+  if (productId) {
+    const { data: existing, error } = await admin.from('products').select('slug').eq('id', productId).maybeSingle();
+    if (error) return databaseErrorResponse(error, 'Không thể kiểm tra sản phẩm.');
+    if (!existing || isDeletedProductSlug(existing.slug)) return NextResponse.json({ error: 'Không tìm thấy sản phẩm.' }, { status: 404 });
+  }
+
   // Kiểm tra các ràng buộc trước khi ghi sản phẩm để tránh trạng thái lưu dở dang.
   const slug = String(productValue.slug || '').trim();
   let slugQuery = admin.from('products').select('id').eq('slug', slug).limit(1);
@@ -249,27 +259,24 @@ export async function DELETE(request: NextRequest) {
 
   const { admin } = context;
 
-  if (permanent) {
-    const { count, error: orderError } = await admin
-      .from('orders')
-      .select('id', { count: 'exact', head: true })
-      .eq('product_id', id);
-    if (orderError) return databaseErrorResponse(orderError, 'Không thể kiểm tra lịch sử đơn hàng.');
-    if ((count || 0) > 0) {
-      return NextResponse.json({
-        error: 'Sản phẩm đã có đơn hàng nên không thể xóa vĩnh viễn. Hãy dùng Dừng bán để giữ nguyên lịch sử khách hàng.',
-      }, { status: 409 });
-    }
+  const { data: current, error: currentError } = await admin.from('products').select('slug, is_active').eq('id', id).maybeSingle();
+  if (currentError) return databaseErrorResponse(currentError, 'Không thể đọc trạng thái sản phẩm.');
+  if (!current) return NextResponse.json({ error: 'Không tìm thấy sản phẩm.' }, { status: 404 });
+  if (isDeletedProductSlug(current.slug)) {
+    return permanent
+      ? NextResponse.json({ success: true })
+      : NextResponse.json({ error: 'Sản phẩm đã bị xóa.' }, { status: 404 });
+  }
 
-    // product_variants và product_keys đã có ON DELETE CASCADE theo product.
-    const { data, error } = await admin.from('products').delete().eq('id', id).select('id').maybeSingle();
+  if (permanent) {
+    // Preserve foreign keys, keys and delivery data for existing and pending orders.
+    // Purchase RPCs lock and check products.is_active before creating an order.
+    const { error } = await admin.from('products').update({
+      is_active: false, is_featured: false, slug: deletedProductSlug(id),
+    }).eq('id', id);
     if (error) return databaseErrorResponse(error, 'Không thể xóa sản phẩm.');
-    if (!data) return NextResponse.json({ error: 'Không tìm thấy sản phẩm cần xóa.' }, { status: 404 });
   } else {
     // Ẩn / hiện (toggle is_active)
-    const { data: current, error: currentError } = await admin.from('products').select('is_active').eq('id', id).maybeSingle();
-    if (currentError) return databaseErrorResponse(currentError, 'Không thể đọc trạng thái sản phẩm.');
-    if (!current) return NextResponse.json({ error: 'Không tìm thấy sản phẩm.' }, { status: 404 });
     const nextActive = !(current?.is_active ?? true);
     const { error } = await admin.from('products').update({ is_active: nextActive }).eq('id', id);
     if (error) return databaseErrorResponse(error, 'Không thể đổi trạng thái sản phẩm.');

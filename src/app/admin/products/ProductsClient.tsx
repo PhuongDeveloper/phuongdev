@@ -204,11 +204,7 @@ export default function ProductsClient({ initialData, categories }: ProductsClie
 
   const deleteProduct = async (product: AdminProduct) => {
     setActionError('');
-    if ((product.total_sold || 0) > 0) {
-      setActionError(`"${product.title}" đã có đơn hàng nên không thể xóa vĩnh viễn. Hãy dùng nút Dừng bán để giữ lịch sử khách hàng.`);
-      return;
-    }
-    if (!window.confirm(`Xóa vĩnh viễn "${product.title}"?\n\nThao tác này không thể hoàn tác!`)) return;
+    if (!window.confirm(`Xóa "${product.title}" khỏi danh mục?\n\nLịch sử đơn hàng và dữ liệu bàn giao của khách vẫn được giữ. Không thể khôi phục từ trang quản trị.`)) return;
     setBusyProductId(product.id);
     try {
       const response = await fetch('/api/admin/products', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: product.id, permanent: true }) });
@@ -271,7 +267,7 @@ export default function ProductsClient({ initialData, categories }: ProductsClie
                     title={product.is_active ? 'Dừng bán' : 'Mở bán lại'}>
                     {product.is_active ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
-                  <button type="button" disabled={busyProductId === product.id} onClick={() => deleteProduct(product)} className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-400 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:cursor-wait disabled:opacity-50" title={(product.total_sold || 0) > 0 ? 'Sản phẩm đã có đơn — chỉ có thể dừng bán' : 'Xóa vĩnh viễn'}>
+                  <button type="button" disabled={busyProductId === product.id} onClick={() => deleteProduct(product)} className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 text-slate-400 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:cursor-wait disabled:opacity-50" title="Xóa khỏi danh mục" aria-label={`Xóa ${product.title}`}>
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
