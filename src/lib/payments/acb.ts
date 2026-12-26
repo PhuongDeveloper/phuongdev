@@ -1,6 +1,7 @@
 import { getPaymentSettings, paymentConfig } from './config';
 import { fulfillNsoPaymentOrder } from '@/lib/nso-builder/payment';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { matchStudioTransfer, studioCodePattern } from './studio';
 
 export const dynamic = 'force-dynamic';
 
@@ -166,7 +167,7 @@ export async function syncAcbTransactions() {
       console.error('[ACB] API URL chưa được cấu hình trong trang Cấu hình thanh toán.');
       return;
     }
-    const response = await fetch(apiUrl, { cache: 'no-store' });
+    const response = await fetch(apiUrl, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     
     if (!response.ok) {
       console.error('[ACB] Lỗi HTTP khi gọi API:', response.status);
@@ -195,9 +196,24 @@ export async function syncAcbTransactions() {
       const codeMatch = description.match(/PD[A-Z0-9]{8,10}/i);
       const code = codeMatch ? codeMatch[0].toUpperCase() : null;
       const amount = Number(txn.amount);
-      const providerId = String(txn.transactionID);
+      const providerId = String(txn.transactionID ?? '').trim();
 
       if (!providerId || !Number.isSafeInteger(amount) || amount <= 0) continue;
+
+      const studioCode = description.match(studioCodePattern)?.[0];
+      if (studioCode) {
+        const paidAt = /^\d{4}-\d{2}-\d{2}$/.test(String(txn.transactionDate).trim())
+          ? null : parseProviderTransactionTime(txn.transactionDate);
+        // An actual transfer time is required to reconcile an expiring Studio QR.
+        if (paidAt !== null) {
+          try {
+            await matchStudioTransfer(admin, { provider: 'acb', id: providerId, code: studioCode, amount, paidAt, payload: txn });
+          } catch (error) {
+            console.error('[ACB] Studio reconciliation failed', error);
+          }
+        }
+        continue;
+      }
 
       // 1. Lưu vào payment_events để lưu vết
       const { error: eventError } = await admin.from('payment_events').insert({
